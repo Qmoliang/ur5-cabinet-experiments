@@ -3,63 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Native-Geo LiuQP · Paper &amp; Interactive 3D Replays</title>
+<title>Native-Geo LiuQP · Full 24-Scene 3D Verification Workbench &amp; Paper</title>
 <style>
 :root {
   --bg: #f6f7f4; --card: #ffffff; --ink: #1e272e; --muted: #576574;
-  --accent: #1b7a62; --accent2: #1f6fb2; --danger: #c0392b; --border: #dfe4dc;
+  --accent: #1b7a62; --accent2: #1f6fb2; --danger: #c0392b; --warn: #d35400; --border: #dfe4dc;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.72; }
-header.top-nav { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { font-weight: 800; color: var(--ink); text-decoration: none; font-size: 15px; letter-spacing: 0.3px; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.68; }
+header.top-nav { position: sticky; top: 0; z-index: 60; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.brand { font-weight: 800; color: var(--ink); text-decoration: none; font-size: 15px; }
 .brand span { color: var(--accent); }
 nav.links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; align-items: center; }
 nav.links a { color: var(--muted); text-decoration: none; font-weight: 500; }
 nav.links a:hover { color: var(--accent); }
-.lang-switch { display: inline-flex; border: 1px solid var(--accent); border-radius: 999px; overflow: hidden; margin-left: 6px; }
+.lang-switch { display: inline-flex; border: 1.5px solid var(--accent); border-radius: 999px; overflow: hidden; margin-left: 6px; }
 .lang-switch button { border: none; background: transparent; color: var(--accent); padding: 4px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .lang-switch button.active { background: var(--accent); color: #fff; }
-.wrap { max-width: 1140px; margin: 0 auto; padding: 24px 20px 64px; }
-.hero { background: linear-gradient(135deg, #132a24 0%, #1d4e42 55%, #1b5c7a 100%); color: #fff; border-radius: 16px; padding: 34px 32px; margin-bottom: 24px; box-shadow: 0 10px 30px rgba(19,42,36,0.16); }
-.hero h1 { margin: 0 0 10px; font-size: 25px; line-height: 1.32; }
-.hero p.sub { margin: 0 0 18px; color: rgba(255,255,255,0.88); font-size: 15px; max-width: 940px; }
-.badges { display: flex; flex-wrap: wrap; gap: 10px; }
-.badge { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 64px; }
+.hero { background: linear-gradient(135deg, #132a24 0%, #1d4e42 55%, #1b5c7a 100%); color: #fff; border-radius: 16px; padding: 28px 30px; margin-bottom: 22px; box-shadow: 0 10px 28px rgba(19,42,36,0.16); }
+.hero h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
+.hero p.sub { margin: 0 0 16px; color: rgba(255,255,255,0.88); font-size: 14.5px; max-width: 960px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
 .badge.hi { background: #22b58e; border-color: #22b58e; color: #08231b; }
-.section-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 26px; margin-bottom: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
-.section-title { margin: 0 0 14px; font-size: 20px; border-left: 4px solid var(--accent); padding-left: 12px; }
-.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
-button.tab, button.btn { border: 1px solid var(--border); background: #f8f9f7; color: var(--ink); padding: 7px 13px; border-radius: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600; transition: all .15s; }
+.section-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; margin-bottom: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+.section-title { margin: 0 0 12px; font-size: 19px; border-left: 4px solid var(--accent); padding-left: 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 12px; }
+button.tab, button.btn, select.sel { border: 1px solid var(--border); background: #f8f9f7; color: var(--ink); padding: 6px 11px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .15s; }
 button.tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 button.btn.primary { background: var(--accent2); color: #fff; border-color: var(--accent2); }
-.pair-note { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }
-.viewer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 820px) { .viewer-grid { grid-template-columns: 1fr; } }
+button.btn.zoom-on { background: #d35400; color: #fff; border-color: #d35400; }
+.callout { background: #eef7f4; border: 1px solid #bfe3d7; border-left: 4px solid var(--accent); border-radius: 8px; padding: 9px 14px; font-size: 13.5px; margin-bottom: 14px; color: #123c30; }
+.viewer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 840px) { .viewer-grid { grid-template-columns: 1fr; } }
 .vcard { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fafbf9; position: relative; }
-.vcard-head { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; }
-.vcard video, .vcard canvas { width: 100%; display: block; aspect-ratio: 16/10; }
-.vcard video { background: #111; }
-.vcard canvas { background: #f4f7fa; cursor: grab; touch-action: none; }
+.vcard-head { padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; flex-wrap: wrap; }
+.vcard canvas { width: 100%; display: block; aspect-ratio: 16/10; background: #f4f7fa; cursor: grab; touch-action: none; }
 .vcard canvas:active { cursor: grabbing; }
-.orbit-hint { position: absolute; bottom: 8px; left: 10px; background: rgba(19,42,36,0.78); color: #fff; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; pointer-events: none; }
-.pill { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.orbit-hud { position: absolute; bottom: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; gap: 6px; }
+.orbit-tag { background: rgba(19,42,36,0.82); color: #fff; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+.orbit-tag.err-bad { background: rgba(192,57,43,0.90); }
+.orbit-tag.err-ok { background: rgba(27,122,98,0.90); }
+.pill { padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .pill.good { background: #d5f5e3; color: #116b45; }
 .pill.fail { background: #fadbd8; color: #922b21; }
-.seek-bar { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; flex-wrap: wrap; }
-.seek-bar input[type=range] { flex: 1; min-width: 180px; accent-color: var(--accent); }
-.chart-box svg { width: 100%; height: 220px; display: block; font-size: 11px; fill: var(--muted); }
-.doc-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; flex-wrap: wrap; align-items: center; }
-.prose { font-size: 15.2px; }
-.prose h1 { font-size: 24px; margin-top: 8px; }
-.prose h2 { font-size: 19px; margin-top: 28px; border-bottom: 1px solid var(--border); padding-bottom: 6px; color: #133c32; }
-.prose h3 { font-size: 16.5px; margin-top: 20px; color: #1f4e78; }
+.pill.cat-geo { background: #d1f2eb; color: #0e6251; }
+.pill.cat-ell { background: #d6eaf8; color: #1b4f72; }
+.pill.cat-all { background: #eaeded; color: #424949; }
+.pill.cat-bnd { background: #fdebd0; color: #7e5109; }
+.seek-bar { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; flex-wrap: wrap; }
+.seek-bar input[type=range] { flex: 1; min-width: 160px; accent-color: var(--accent); }
+.speed-grp { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.speed-grp button { border: none; background: #f8f9f7; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.speed-grp button.active { background: var(--accent2); color: #fff; }
+.chart-box svg { width: 100%; height: 210px; display: block; font-size: 11px; fill: var(--muted); }
+.tbl-wrap { overflow-x: auto; max-height: 410px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 10px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data th, table.data td { border-bottom: 1px solid var(--border); padding: 7px 10px; text-align: left; white-space: nowrap; }
+table.data th { background: #f1f5f3; position: sticky; top: 0; z-index: 2; font-weight: 700; }
+table.data tr.clickable { cursor: pointer; }
+table.data tr.clickable:hover { background: #eef7f4; }
+table.data tr.selected { background: #d9f2ea !important; font-weight: 600; }
+.doc-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; align-items: center; }
+.prose { font-size: 15px; }
+.prose h1 { font-size: 23px; margin-top: 8px; }
+.prose h2 { font-size: 18.5px; margin-top: 26px; border-bottom: 1px solid var(--border); padding-bottom: 5px; color: #133c32; }
+.prose h3 { font-size: 16px; margin-top: 18px; color: #1f4e78; }
 .prose img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; margin: 14px auto; display: block; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
-.prose table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; display: block; overflow-x: auto; }
-.prose th, .prose td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+.prose table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; display: block; overflow-x: auto; }
+.prose th, .prose td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; }
 .prose th { background: #f1f5f3; font-weight: 700; }
-.prose blockquote { border-left: 4px solid var(--accent2); background: #f3f7fb; margin: 14px 0; padding: 10px 16px; border-radius: 0 8px 8px 0; }
-.prose code { background: #eef2ef; padding: 1px 5px; border-radius: 4px; font-size: 13.5px; }
+.prose blockquote { border-left: 4px solid var(--accent2); background: #f3f7fb; margin: 12px 0; padding: 10px 15px; border-radius: 0 8px 8px 0; }
+.prose code { background: #eef2ef; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
 </style>
 <script>
 window.MathJax = {
@@ -73,11 +89,11 @@ window.MathJax = {
 <header class="top-nav">
   <a class="brand" href="./">↗ UR5e <span>Native-Geo LiuQP</span></a>
   <nav class="links">
-    <a href="#replays" id="nav-replays">交互实验回放</a>
-    <a href="#paper" id="nav-paper">顶会论文全文</a>
-    <a href="../liuqp900/" id="nav-old900">旧 900 组对照</a>
-    <a href="../library/" id="nav-lib">数学文档库</a>
-    <a href="../historical.html" id="nav-hist">历史 19 项</a>
+    <a href="#replays" id="nav-replays"></a>
+    <a href="#verify" id="nav-verify"></a>
+    <a href="#paper" id="nav-paper"></a>
+    <a href="../liuqp900/" id="nav-old900"></a>
+    <a href="../library/" id="nav-lib"></a>
     <a href="https://github.com/Qmoliang/ur5-cabinet-experiments" target="_blank">GitHub ↗</a>
     <span class="lang-switch" role="group" aria-label="Language">
       <button id="lang-zh" class="active">中文</button>
@@ -88,50 +104,102 @@ window.MathJax = {
 
 <div class="wrap">
   <section class="hero">
-    <h1 id="hero-title">Native-Geo LiuQP: Hard Real-Time Reactive Manipulation in Narrow Cluttered Environments</h1>
+    <h1 id="hero-title"></h1>
     <p class="sub" id="hero-sub"></p>
     <div class="badges" id="hero-badges"></div>
   </section>
 
+  <!-- SECTION 1: ALL 24 SCENES INTERACTIVE 3D REPLAY + TARGET ZOOM + SPEED CONTROL -->
   <section id="replays" class="section-card">
     <h2 class="section-title" id="sec-replay-title"></h2>
     <div class="controls">
-      <button class="tab active" data-pair="mbm" id="tab-mbm"></button>
-      <button class="tab" data-pair="wall" id="tab-wall"></button>
-      <button class="tab" data-pair="online" id="tab-online"></button>
-      <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="tab active" data-mode="real" id="mode-real"></button>
-        <button class="tab" data-mode="cert" id="mode-cert"></button>
-        <button class="tab" data-mode="orbit" id="mode-orbit"></button>
-      </span>
+      <label style="font-size:13px;font-weight:700;" id="lbl-scene"></label>
+      <select id="scene-select" class="sel" style="min-width:290px;"></select>
+      <label style="font-size:13px;font-weight:700;margin-left:6px;" id="lbl-left"></label>
+      <select id="left-method" class="sel">
+        <option value="ellipsoid">LiuQP-Ellipsoid</option>
+        <option value="sphere">LiuQP-Sphere</option>
+      </select>
+      <label style="font-size:13px;font-weight:700;" id="lbl-right">vs</label>
+      <select id="right-method" class="sel">
+        <option value="native_geo">Native-Geo (Ours)</option>
+        <option value="ellipsoid">LiuQP-Ellipsoid</option>
+      </select>
+      <button id="zoom-btn" class="btn" style="margin-left:auto;"></button>
+      <button id="reset-cam-btn" class="btn"></button>
     </div>
-    <p class="pair-note" id="pair-note"></p>
+
+    <div class="callout" id="verify-callout"></div>
+
     <div class="viewer-grid">
       <div class="vcard">
-        <div class="vcard-head"><strong id="title-a">G01</strong><span id="status-a" class="pill fail">Not reached</span></div>
-        <video id="video-a" muted playsinline preload="auto"></video>
-        <canvas id="canvas-a" width="640" height="400" hidden></canvas>
-        <div class="orbit-hint" id="hint-a" hidden></div>
+        <div class="vcard-head"><strong id="title-a"></strong><span id="status-a" class="pill fail"></span></div>
+        <canvas id="canvas-a" width="680" height="425"></canvas>
+        <div class="orbit-hud">
+          <span class="orbit-tag" id="hint-a"></span>
+          <span class="orbit-tag err-bad" id="live-err-a"></span>
+        </div>
       </div>
       <div class="vcard">
-        <div class="vcard-head"><strong id="title-b">G02</strong><span id="status-b" class="pill good">Reached &amp; held</span></div>
-        <video id="video-b" muted playsinline preload="auto"></video>
-        <canvas id="canvas-b" width="640" height="400" hidden></canvas>
-        <div class="orbit-hint" id="hint-b" hidden></div>
+        <div class="vcard-head"><strong id="title-b"></strong><span id="status-b" class="pill good"></span></div>
+        <canvas id="canvas-b" width="680" height="425"></canvas>
+        <div class="orbit-hud">
+          <span class="orbit-tag" id="hint-b"></span>
+          <span class="orbit-tag err-ok" id="live-err-b"></span>
+        </div>
       </div>
     </div>
+
     <div class="seek-bar">
       <button id="play-btn" class="btn primary"></button>
       <button id="restart-btn" class="btn"></button>
-      <button id="reset-cam-btn" class="btn" hidden></button>
-      <input id="seek" type="range" min="0" max="24" step="0.05" value="0">
-      <span id="time-lbl" style="font-size:13px;min-width:86px;text-align:right;">0.00 / 24 s</span>
+      <div class="speed-grp" role="group" aria-label="Playback speed">
+        <button data-spd="0.5">0.5×</button>
+        <button data-spd="1" class="active">1×</button>
+        <button data-spd="2">2×</button>
+        <button data-spd="4">4×</button>
+      </div>
+      <input id="seek" type="range" min="0" max="30" step="0.05" value="0">
+      <span id="time-lbl" style="font-size:13px;min-width:92px;text-align:right;font-variant-numeric:tabular-nums;">0.00 / 30 s</span>
     </div>
     <div class="chart-box">
-      <svg id="err-chart" viewBox="0 0 960 220"></svg>
+      <svg id="err-chart" viewBox="0 0 960 210"></svg>
+    </div>
+
+    <h3 style="margin:18px 0 8px;font-size:15.5px;" id="all24-title"></h3>
+    <div class="controls" id="cat-filters">
+      <button class="tab active" data-cat="all" id="cf-all"></button>
+      <button class="tab" data-cat="native_geo_only" id="cf-geo"></button>
+      <button class="tab" data-cat="ellipsoid_and_geo" id="cf-ell"></button>
+      <button class="tab" data-cat="all_pass" id="cf-pass"></button>
+      <button class="tab" data-cat="global_boundary" id="cf-bnd"></button>
+    </div>
+    <div class="tbl-wrap">
+      <table class="data" id="scenes24-tbl"></table>
     </div>
   </section>
 
+  <!-- SECTION 2: LIVE TABLE-TO-RAW-RUN AUDIT VERIFICATION (ALL 3,919 RUNS + SEC 5.3 + STRESS) -->
+  <section id="verify" class="section-card">
+    <h2 class="section-title" id="sec-verify-title"></h2>
+    <p style="font-size:13.5px;color:var(--muted);margin:0 0 12px;" id="sec-verify-desc"></p>
+    <div class="controls">
+      <button class="tab active" data-suite="heldout_109" id="st-ho109"></button>
+      <button class="tab" data-suite="full320" id="st-f320"></button>
+      <button class="tab" data-suite="speed_5_3" id="st-spd"></button>
+      <button class="tab" data-suite="online_80" id="st-on80"></button>
+      <button class="tab" data-suite="online_109" id="st-on109"></button>
+      <button class="tab" data-suite="sim2real_39" id="st-str"></button>
+      <a class="btn" style="margin-left:auto;text-decoration:none;" download href="master_ledger.json" id="dl-ledger"></a>
+    </div>
+    <div class="tbl-wrap" id="summary-tbl-wrap"></div>
+    <div id="drilldown-box" style="margin-top:14px;">
+      <div class="callout" id="drilldown-head" style="margin-bottom:8px;"></div>
+      <div class="tbl-wrap" style="max-height:320px;" id="raw-runs-wrap"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: FULL BILINGUAL PAPER + MATHEMATICAL DERIVATION -->
   <section id="paper" class="section-card">
     <div class="doc-tabs">
       <button class="tab active" id="btn-paper"></button>
@@ -153,138 +221,82 @@ const DOCS = {
 
 const I18N = {
   zh: {
-    navReplays: '交互实验回放', navPaper: '顶会论文全文', navOld900: '旧 900 组对照', navLib: '数学文档库', navHist: '历史 19 项',
-    heroTitle: 'Native-Geo LiuQP：受限窄通道下的硬实时纯原生反应式机械臂控制',
-    heroSub: '纯原生 20 ms 反应式 6-DoF 凸 QP（零离线 Goal-IK/RRT、零离散状态机）：原生 C++ 球树宽相 + 紧致椭球分离超平面裁剪 + 离散 ZOH 制动屏障 + quadprog 精确求解 + 间隙加权 3D 体素测地流 + 三态体素盲区主动防护。',
-    badges: [
-      ['hi', 'MBM 窄通道 90.0% (81/90)'],
-      ['hi', '冻结未见 74.3% (+44/-0, p=1.14e-13)'],
-      ['', '全基准 0 碰撞'],
-      ['', 'Step p50/p99: 2.05 / 4.05 ms'],
-      ['', '在线盲区 30 → 0 碰撞 (p99 6.07 ms)']
-    ],
-    secReplay: '交互式 MuJoCo 轨迹回放对比（支持 Real / Cert 视频 + 360° 自由旋转 3D 视图）',
-    tabMbm: '1. MBM 薄书架+立柱 (G01 vs G02)',
-    tabWall: '2. 高墙沿局部最优 (G03 vs G04)',
-    tabOnline: '3. 在线未知盲区修复 (G05 vs G06)',
-    modeReal: '真实场景视频 (Real)', modeCert: '球/椭球证书视频 (Cert)', modeOrbit: '3D 自由旋转视角 (拖动)',
-    play: '▶ 同步播放对比', pause: 'Ⅱ 暂停', restart: '↺ 重置', resetCam: '⌖ 重置 3D 视角',
-    orbitHint: '左键拖动 360° 旋转 · 滚轮缩放（双侧联动）',
+    navReplays: '24 场景 3D 回放', navVerify: '3,919 次原始台账查验', navPaper: '顶会论文全文', navOld900: '旧 900 组对照', navLib: '数学文档库',
+    heroTitle: 'Native-Geo LiuQP：受限窄通道下的硬实时纯原生反应式控制与全量可查验平台',
+    heroSub: '全部 24 场景 3D 交互回放（支持 360° 拖动旋转、目标内部放大特写、0.5×–4× 调速）+ 3,919 条逐次实验原始台账实时汇总查验（表 1 / 表 2 / 5.3 节速度与球树 / 80 组盲区 / 39 组压测），彻底杜绝“只挑少数视频”或“汇总表与实验脱节”。',
+    badges: [['hi','MBM 窄通道 90.0% (81/90)'],['hi','冻结未见 74.3% (+44/-0, p=1.14e-13)'],['','3,919 条原始记录全公开'],['','Step p50/p99: 2.05 / 4.05 ms'],['','在线盲区 30 → 0 碰撞']],
+    secReplay: '一、全部 24 个场景 3D 交互回放对比（默认展示仅 Native-Geo 能突破的场景）',
+    lblScene: '选择场景：', lblLeft: '左侧对照：',
+    zoomIn: '🔎 放大特写目标内部', zoomOut: '🌐 返回全局视角', resetCam: '⌖ 重置角度',
+    play: '▶ 播放', pause: 'Ⅱ 暂停', restart: '↺ 重置',
+    orbitHint: '左键拖动 360° 旋转 · 滚轮缩放',
+    all24Title: '全部 24 个场景总览表（点击任意一行即可立即加载 3D 回放并对照各方法真实通过率）：',
+    cats: { all:'全部 24 场景', native_geo_only:'★ 仅 Native-Geo 突破 (8)', ellipsoid_and_geo:'椭球与 Native-Geo 通过 / 球体堵死 (3)', all_pass:'全部方法均通过 (5)', global_boundary:'6-DoF 全局规划边界 (8)' },
+    catPill: { native_geo_only:'仅 Native-Geo 突破', ellipsoid_and_geo:'椭球+Geo 通过', all_pass:'全部通过', global_boundary:'6-DoF 边界' },
+    secVerify: '二、论文汇总表与 3,919 条逐次实验原始台账同屏查验',
+    secVerifyDesc: '下方每一张汇总表均由浏览器直接从原始 JSON（master_ledger.json）实时统计生成；点击表内任意一行，下方立刻展开该组全部逐次运行（seed 0..19）的末端误差、最小环境间隙、自碰撞间隙、单步耗时与失败原因，供逐条核验。',
+    stHo109: '表 1：109 组冻结未见 (872 runs)', stF320: '表 2：320 组 16 场景 (2,240 runs)', stSpd: '表 3：5.3 节速度消融 & 球树 vs MVT',
+    stOn80: '表 4A：80 组严重盲区 (480 runs)', stOn109: '表 4B：109 组未知未见 (327 runs)', stStr: '表 5：39 组 Sim-to-Real 压测',
+    dlLedger: '下载全量 3,919 条原始 JSON ↓',
     btnPaper: '顶会论文全文（含 6 张高清图）', btnDeriv: '详细数学推导续篇（承接第二章）',
     dlPaper: '下载中文论文 MD ↓', dlDeriv: '下载中文推导 MD ↓',
     dlPaperHref: 'Native_Geo_LiuQP_Paper.md',
     dlDerivHref: 'Native_LiuQP_%E5%8E%9F%E7%90%86%E6%8E%A8%E5%AF%BC%E4%B8%8E%E5%AE%8C%E6%95%B4%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A.md',
-    notes: {
-      mbm: '冻结未见 MotionBenchMaker 薄书架+立柱 (mbm_shelf_thin_post, seed 0)：原版椭球 LiuQP 卡死在 77.3 mm，Native-Geo 沿 3D 测地走廊平滑绕过立柱并以 0.43 mm 保持 1.0 s（0 碰撞）。',
-      wall: '高墙沿局部最优 (wall2_topm10, seed 0)：原版椭球直线吸引顶死在墙前 5.42 mm，Native-Geo 主动抬高沿中轴线越过墙沿并以 0.77 mm 保持 1.0 s（0 碰撞）。',
-      online: '10 Hz 因果未知环境严重遮挡 (cabinet_exit, seed 0)：乐观未知流直接冲入盲区失败（623.9 mm），三态光线雕刻 + 远端前沿爬行 + 零空间腕部主动扫视 + 多视角以 0.22 mm 完美到达（0 碰撞）。'
-    }
+    outcome: { 'Reached & held':'到达并保持 (<1 mm)', 'Not reached':'未到达 (卡死)', 'Collision':'发生碰撞' },
+    mName: { sphere:'原版球体 LiuQP-Sphere', ellipsoid:'原版椭球 LiuQP-Ellipsoid', native_geo:'Native-Geo (本文)' },
+    suiteLbl: { heldout:'表 1 · 冻结未见 109', existing:'表 2 · 原有 320' }
   },
   en: {
-    navReplays: 'Interactive Replays', navPaper: 'Full Paper', navOld900: 'Legacy 900 Runs', navLib: 'Research Library', navHist: 'Historical 19',
-    heroTitle: 'Native-Geo LiuQP: Hard Real-Time Reactive Manipulation in Narrow Cluttered Environments',
-    heroSub: 'Pure native 20 ms 6-DoF convex QP (zero offline Goal-IK/RRT, zero state machine): C++ Ball-Tree broad-phase + tight ellipsoidal separating-hyperplane pruning + discrete ZOH braking barrier + quadprog exact active-set solver + clearance-weighted 3D voxel geodesic flow + tri-state blind-spot defense.',
-    badges: [
-      ['hi', 'MBM Narrow 90.0% (81/90)'],
-      ['hi', 'Held-Out 74.3% (+44/-0, p=1.14e-13)'],
-      ['', '0 Collisions Across Suites'],
-      ['', 'Step p50/p99: 2.05 / 4.05 ms'],
-      ['', 'Blind-Spot 30 → 0 Coll (p99 6.07 ms)']
-    ],
-    secReplay: 'Interactive MuJoCo Replay Comparison (Real / Cert Video + 360° Rotatable 3D Orbit)',
-    tabMbm: '1. MBM Thin Shelf+Post (G01 vs G02)',
-    tabWall: '2. Over-Wall Lip Deadlock (G03 vs G04)',
-    tabOnline: '3. Online Blind-Spot Fix (G05 vs G06)',
-    modeReal: 'Real Scene Video', modeCert: 'Certificate Overlay Video', modeOrbit: '3D Interactive Orbit (Drag)',
-    play: '▶ Play Comparison', pause: 'Ⅱ Pause', restart: '↺ Restart', resetCam: '⌖ Reset 3D Camera',
-    orbitHint: 'Drag to rotate 360° · Scroll to zoom (synced)',
+    navReplays: 'All 24 Scenes 3D', navVerify: '3,919-Run Audit Ledger', navPaper: 'Full Paper', navOld900: 'Legacy 900', navLib: 'Research Library',
+    heroTitle: 'Native-Geo LiuQP: Hard Real-Time Reactive Control & Full 3,919-Run Verification Workbench',
+    heroSub: 'Interactive 3D replays for ALL 24 scenes (360° drag-to-rotate, close-up zoom inside target, 0.5×–4× speed) paired on the same page with live-verified summary tables and all 3,919 individual raw run records (Tables 1–5, Sec. 5.3 compute & Ball-Tree benchmarks).',
+    badges: [['hi','MBM Narrow 90.0% (81/90)'],['hi','Held-Out 74.3% (+44/-0, p=1.14e-13)'],['','All 3,919 Raw Runs Public'],['','Step p50/p99: 2.05 / 4.05 ms'],['','Blind-Spot 30 → 0 Coll']],
+    secReplay: '1. Interactive 3D Replay Explorer for ALL 24 Scenes (Defaults to Native-Geo-Only Breakthroughs)',
+    lblScene: 'Scene:', lblLeft: 'Left Baseline:',
+    zoomIn: '🔎 Zoom Inside Target', zoomOut: '🌐 Full Arm View', resetCam: '⌖ Reset View',
+    play: '▶ Play', pause: 'Ⅱ Pause', restart: '↺ Restart',
+    orbitHint: 'Drag 360° to rotate · Scroll to zoom',
+    all24Title: 'All 24 Scenes Overview (click any row to load its 3D replay & compare exact pass rates):',
+    cats: { all:'All 24 Scenes', native_geo_only:'★ Only Native-Geo Solves (8)', ellipsoid_and_geo:'Ellipsoid & Geo Pass / Sphere Blocked (3)', all_pass:'All Methods Pass (5)', global_boundary:'6-DoF Global Boundary (8)' },
+    catPill: { native_geo_only:'Native-Geo Only', ellipsoid_and_geo:'Ellip+Geo Pass', all_pass:'All Pass', global_boundary:'6-DoF Boundary' },
+    secVerify: '2. Live Table-to-Raw-Run Verification (All 3,919 Runs + Sec. 5.3 Benchmarks)',
+    secVerifyDesc: 'Every summary table below is computed live in your browser from raw per-run records (master_ledger.json). Click any row to inspect every individual seed (0..19) with final error, exact clearances, latency, and failure mode.',
+    stHo109: 'Table 1: 109 Held-Out (872 runs)', stF320: 'Table 2: 320 Full Suite (2,240 runs)', stSpd: 'Table 3: Sec 5.3 Speed & BallTree vs MVT',
+    stOn80: 'Table 4A: 80 Blind-Spot (480 runs)', stOn109: 'Table 4B: 109 Unknown (327 runs)', stStr: 'Table 5: 39 Sim-to-Real Stress',
+    dlLedger: 'Download All 3,919 Raw Runs JSON ↓',
     btnPaper: 'Full Conference Paper (6 Figures)', btnDeriv: 'Detailed Derivation & Report (Ch. 3)',
     dlPaper: 'Download Paper EN (.md) ↓', dlDeriv: 'Download Derivation EN (.md) ↓',
     dlPaperHref: 'Native_Geo_LiuQP_Paper_EN.md',
     dlDerivHref: 'Native_LiuQP_Derivation_and_Report_EN.md',
-    notes: {
-      mbm: 'Frozen unseen MotionBenchMaker thin shelf+post (mbm_shelf_thin_post, seed 0): baseline LiuQP-Ellipsoid stalls at 77.3 mm, while Native-Geo smoothly routes around the post and holds 0.43 mm for 1.0 s (0 collisions).',
-      wall: 'Over-wall lip local minimum (wall2_topm10, seed 0): baseline LiuQP-Ellipsoid deadlocks head-on at 5.42 mm, while Native-Geo lifts cleanly along the medial axis over the lip and holds 0.77 mm (0 collisions).',
-      online: '10 Hz causal unknown-environment severe occlusion (cabinet_exit, seed 0): optimistic flow dives into an unmapped blind spot (623.9 mm), whereas tri-state ray carving + distal frontier crawl + nullspace active-look + multiview reaches 0.22 mm (0 collisions).'
-    }
+    outcome: { 'Reached & held':'Reached & held (<1 mm)', 'Not reached':'Not reached (Stalled)', 'Collision':'Collision' },
+    mName: { sphere:'LiuQP-Sphere (Base)', ellipsoid:'LiuQP-Ellipsoid (Base)', native_geo:'Native-Geo (Ours)' },
+    suiteLbl: { heldout:'Table 1 · Held-Out 109', existing:'Table 2 · Full 320' }
   }
 };
 
-const pairIds = { mbm: ['G01', 'G02'], wall: ['G03', 'G04'], online: ['G05', 'G06'] };
+let lang = localStorage.getItem('ur5_lang') === 'en' ? 'en' : 'zh';
+let docKind = 'paper', scenes24 = [], byScene = {}, curScene = null, leftM = 'ellipsoid', rightM = 'native_geo';
+let catFilter = 'all', ledger = null, curSuite = 'heldout_109', selectedMethod = null;
+let curSec = 0, maxDur = 30, playing = false, speed = 1.0, zoomTarget = false, rafId = null, lastTs = 0;
 
-const CASE_ZH = {
-  G01: 'MBM 薄书架+立柱 / 原版椭球 LiuQP',
-  G02: 'MBM 薄书架+立柱 / Native-Geo (本文)',
-  G03: '高墙沿局部最优 / 原版椭球 LiuQP',
-  G04: '高墙沿局部最优 / Native-Geo (本文)',
-  G05: '在线未知盲区 / 乐观 Native-Geo',
-  G06: '在线未知盲区 / 多视角 + 前沿爬行 (本文)'
-};
-const OUTCOME_ZH = { 'Reached & held': '到达并保持', 'Not reached': '未到达', 'Collision': '发生碰撞' };
-function fmtName(c) { return lang === 'zh' ? (CASE_ZH[c.id] || c.name) : c.name; }
-function fmtOutcome(o) { return lang === 'zh' ? (OUTCOME_ZH[o] || o) : o; }
-
-let lang = (localStorage.getItem('ur5_lang') === 'en' ? 'en' : 'zh'), docKind = 'paper', curPair = 'mbm', curMode = 'real', curSec = 0, playing = false, maxDur = 24;
-let data = null, byId = {}, data3d = null;
-let rafId = null, lastTs = 0;
-
-// Shared 3D orbit camera state (drag either canvas -> both rotate in lockstep!)
-const cam = { az: -0.82, el: 0.42, dist: 1.75 };
+// Shared 3D orbit camera
+const cam = { az: -0.78, el: 0.42, dist: 1.72 };
 let dragging = false, lastX = 0, lastY = 0;
-
-const vids = [document.getElementById('video-a'), document.getElementById('video-b')];
 const canvases = [document.getElementById('canvas-a'), document.getElementById('canvas-b')];
 
-function applyLang() {
-  const t = I18N[lang];
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  document.getElementById('lang-zh').classList.toggle('active', lang === 'zh');
-  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
-  document.getElementById('nav-replays').textContent = t.navReplays;
-  document.getElementById('nav-paper').textContent = t.navPaper;
-  document.getElementById('nav-old900').textContent = t.navOld900;
-  document.getElementById('nav-lib').textContent = t.navLib;
-  document.getElementById('nav-hist').textContent = t.navHist;
-  document.getElementById('hero-title').textContent = t.heroTitle;
-  document.getElementById('hero-sub').textContent = t.heroSub;
-  document.getElementById('hero-badges').innerHTML = t.badges.map(([cls, txt]) => '<span class="badge ' + cls + '">' + txt + '</span>').join('');
-  document.getElementById('sec-replay-title').textContent = t.secReplay;
-  document.getElementById('tab-mbm').textContent = t.tabMbm;
-  document.getElementById('tab-wall').textContent = t.tabWall;
-  document.getElementById('tab-online').textContent = t.tabOnline;
-  document.getElementById('mode-real').textContent = t.modeReal;
-  document.getElementById('mode-cert').textContent = t.modeCert;
-  document.getElementById('mode-orbit').textContent = t.modeOrbit;
-  document.getElementById('play-btn').textContent = playing ? t.pause : t.play;
-  document.getElementById('restart-btn').textContent = t.restart;
-  document.getElementById('reset-cam-btn').textContent = t.resetCam;
-  document.getElementById('hint-a').textContent = t.orbitHint;
-  document.getElementById('hint-b').textContent = t.orbitHint;
-  document.getElementById('pair-note').textContent = t.notes[curPair];
-  document.getElementById('btn-paper').textContent = t.btnPaper;
-  document.getElementById('btn-deriv').textContent = t.btnDeriv;
-  document.getElementById('dl-paper').textContent = t.dlPaper;
-  document.getElementById('dl-paper').href = t.dlPaperHref;
-  document.getElementById('dl-deriv').textContent = t.dlDeriv;
-  document.getElementById('dl-deriv').href = t.dlDerivHref;
-  renderDoc(DOCS[lang][docKind]);
-}
-
-// --- Pure Canvas 3D Interactive Orbit Renderer (zero CDN, 360-deg rotatable) ---
 function projectPt(p, look, W, H) {
   const dx = p[0] - look[0], dy = p[1] - look[1], dz = p[2] - look[2];
   const ca = Math.cos(cam.az), sa = Math.sin(cam.az), ce = Math.cos(cam.el), se = Math.sin(cam.el);
-  // Camera basis: right = (-sa, ca, 0), forward = (-ca*ce, -sa*ce, -se), up = (-ca*se, -sa*se, ce)
   const rx = -sa * dx + ca * dy;
   const ry = -ca * se * dx - sa * se * dy + ce * dz;
-  const rz = ca * ce * dx + sa * ce * dy + se * dz; // distance toward camera
+  const rz = ca * ce * dx + sa * ce * dy + se * dz;
   const depth = cam.dist - rz;
-  if (depth < 0.08) return null;
-  const f = 0.88 * Math.min(W, H) / depth;
+  if (depth < 0.06) return null;
+  const f = 0.90 * Math.min(W, H) / depth;
   return [W * 0.5 + rx * f, H * 0.52 - ry * f, depth, f];
 }
 
-function drawBox3D(ctx, b, look, W, H) {
+function drawBox3D(ctx, b, look, W, H, alphaFill) {
   const [cx, cy, cz, hx, hy, hz] = b;
   const verts = [
     [cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx-hx,cy+hy,cz-hz],
@@ -299,236 +311,358 @@ function drawBox3D(ctx, b, look, W, H) {
     ctx.moveTo(verts[f[0]][0], verts[f[0]][1]);
     for (let k = 1; k < 4; k++) ctx.lineTo(verts[f[k]][0], verts[f[k]][1]);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(130, 148, 160, 0.22)';
+    ctx.fillStyle = 'rgba(130, 148, 160, ' + alphaFill + ')';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(70, 90, 105, 0.55)';
-    ctx.lineWidth = 1.0;
+    ctx.strokeStyle = 'rgba(65, 85, 100, 0.52)';
+    ctx.lineWidth = 0.9;
     ctx.stroke();
   }
 }
 
-function frameAtTime(ep3d, tSec) {
-  const fs = ep3d.frames;
+function frameIdxAt(frames, tSec) {
   let idx = 0;
-  for (let i = 0; i < fs.length; i++) {
-    if (fs[i][0] <= tSec) idx = i; else break;
-  }
+  for (let i = 0; i < frames.length; i++) { if (frames[i][0] <= tSec) idx = i; else break; }
   return idx;
 }
 
-function renderOrbitCanvas(canvas, id) {
-  if (!data3d || !data3d[id]) return;
-  const ep = data3d[id];
+function renderOne3D(canvas, sc, mKey, isRight) {
+  const rec = sc.methods[mKey];
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
   ctx.clearRect(0, 0, W, H);
-  const look = [0.22, 0.12, 0.42];
+  const look = zoomTarget ? sc.target : [0.22, 0.10, 0.42];
+  const boxAlpha = zoomTarget ? 0.11 : 0.22;
 
-  // Floor grid (z = 0)
-  ctx.strokeStyle = 'rgba(160, 175, 185, 0.35)';
-  ctx.lineWidth = 1;
-  for (let g = -0.6; g <= 1.01; g += 0.2) {
-    const a = projectPt([g, -0.6, 0], look, W, H), b = projectPt([g, 0.8, 0], look, W, H);
-    if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
-    const c = projectPt([-0.6, g, 0], look, W, H), d = projectPt([0.8, g, 0], look, W, H);
-    if (c && d) { ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke(); }
+  // Floor grid
+  if (!zoomTarget) {
+    ctx.strokeStyle = 'rgba(160, 175, 185, 0.30)';
+    ctx.lineWidth = 1;
+    for (let g = -0.6; g <= 1.01; g += 0.2) {
+      const a = projectPt([g, -0.6, 0], look, W, H), b = projectPt([g, 0.8, 0], look, W, H);
+      if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      const c = projectPt([-0.6, g, 0], look, W, H), d = projectPt([0.8, g, 0], look, W, H);
+      if (c && d) { ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke(); }
+    }
   }
 
-  // Translucent scene boxes (sorted back-to-front)
-  const boxesSorted = ep.boxes.map(b => {
+  // Translucent scene boxes
+  const boxesSorted = sc.boxes.map(b => {
     const p = projectPt([b[0], b[1], b[2]], look, W, H);
     return { b, d: p ? p[2] : 99 };
   }).sort((a, b) => b.d - a.d);
-  for (const { b } of boxesSorted) drawBox3D(ctx, b, look, W, H);
+  for (const { b } of boxesSorted) drawBox3D(ctx, b, look, W, H, boxAlpha);
 
-  // EE trail up to current time
-  const fIdx = frameAtTime(ep, curSec);
+  const fi = frameIdxAt(rec.frames, curSec);
+  const frame = rec.frames[fi]; // [t, err_mm, clear_mm, pts]
+  const pts = frame[3];
+
+  // EE trail
   ctx.beginPath();
-  let started = false;
-  for (let i = 0; i <= fIdx; i++) {
-    const ee = ep.frames[i][1][ep.frames[i][1].length - 1];
+  let st = false;
+  for (let i = 0; i <= fi; i++) {
+    const ee = rec.frames[i][3][rec.frames[i][3].length - 1];
     const pr = projectPt(ee, look, W, H);
     if (!pr) continue;
-    if (!started) { ctx.moveTo(pr[0], pr[1]); started = true; } else ctx.lineTo(pr[0], pr[1]);
+    if (!st) { ctx.moveTo(pr[0], pr[1]); st = true; } else ctx.lineTo(pr[0], pr[1]);
   }
-  ctx.strokeStyle = id.endsWith('2') || id.endsWith('4') || id.endsWith('6') ? '#1b9e77' : '#d95f02';
+  ctx.strokeStyle = isRight ? '#1b9e77' : '#d95f02';
   ctx.lineWidth = 2.4;
   ctx.stroke();
 
-  // Target sphere (green)
-  const tp = projectPt(ep.target, look, W, H);
-  if (tp) {
-    ctx.beginPath();
-    ctx.arc(tp[0], tp[1], Math.max(5, 0.018 * tp[3]), 0, Math.PI * 2);
-    ctx.fillStyle = '#18a558'; ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
-  }
-
   // Robot kinematic chain
-  const pts = ep.frames[fIdx][1];
   const proj = pts.map(p => projectPt(p, look, W, H));
   const widths = [12, 11, 10, 8, 7, 6, 5];
   for (let i = 0; i < proj.length - 1; i++) {
     const p1 = proj[i], p2 = proj[i + 1];
     if (!p1 || !p2) continue;
     ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
-    ctx.strokeStyle = '#2b7bb9'; ctx.lineWidth = widths[i] || 5; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.strokeStyle = '#246b9e'; ctx.lineWidth = widths[i] || 5; ctx.lineCap = 'round'; ctx.stroke();
     ctx.strokeStyle = '#6ec1e4'; ctx.lineWidth = Math.max(2, (widths[i] || 5) - 4); ctx.stroke();
   }
   for (let i = 0; i < proj.length; i++) {
     const pr = proj[i]; if (!pr) continue;
     ctx.beginPath();
-    ctx.arc(pr[0], pr[1], i === proj.length - 1 ? 5.5 : 5, 0, Math.PI * 2);
+    ctx.arc(pr[0], pr[1], i === proj.length - 1 ? 6 : 4.5, 0, Math.PI * 2);
     ctx.fillStyle = i === proj.length - 1 ? '#e74c3c' : '#1b4f72';
-    ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.stroke();
   }
+
+  // Target sphere (green) + live 3D gap line between EE and Target!
+  const tp = projectPt(sc.target, look, W, H);
+  const eep = proj[proj.length - 1];
+  if (tp) {
+    ctx.beginPath();
+    ctx.arc(tp[0], tp[1], Math.max(6, Math.min(18, 0.015 * tp[3])), 0, Math.PI * 2);
+    ctx.fillStyle = '#18a558'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+  }
+  if (tp && eep) {
+    const okNow = frame[1] < 1.0;
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(eep[0], eep[1]); ctx.lineTo(tp[0], tp[1]);
+    ctx.strokeStyle = okNow ? '#18a558' : '#e74c3c';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.restore();
+    // Draw live gap label right on the 3D midpoint when zoomed or error > 5mm
+    const mx = (eep[0] + tp[0]) / 2, my = (eep[1] + tp[1]) / 2 - 8;
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = okNow ? '#116b45' : '#c0392b';
+    ctx.fillText((okNow ? '✓ ' : 'Δ ') + frame[1].toFixed(1) + ' mm', mx + 4, my);
+  }
+
+  // Update live HUD pill
+  const el = document.getElementById(isRight ? 'live-err-b' : 'live-err-a');
+  el.textContent = (lang === 'zh' ? '误差 ' : 'err ') + frame[1].toFixed(1) + ' mm | ' + (lang === 'zh' ? '间隙 ' : 'clr ') + frame[2].toFixed(1) + ' mm';
+  el.className = 'orbit-tag ' + (frame[1] < 1.0 ? 'err-ok' : 'err-bad');
 }
 
-function renderBothOrbits() {
-  if (curMode !== 'orbit') return;
-  const ids = pairIds[curPair];
-  renderOrbitCanvas(canvases[0], ids[0]);
-  renderOrbitCanvas(canvases[1], ids[1]);
+function renderBoth() {
+  if (!curScene) return;
+  renderOne3D(canvases[0], curScene, leftM, false);
+  renderOne3D(canvases[1], curScene, rightM, true);
 }
 
-// Orbit mouse/touch drag handlers (shared across both canvases!)
 canvases.forEach(cv => {
   cv.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => {
     if (!dragging) return;
     cam.az -= (e.clientX - lastX) * 0.008;
-    cam.el = Math.max(-0.4, Math.min(1.45, cam.el + (e.clientY - lastY) * 0.008));
+    cam.el = Math.max(-0.45, Math.min(1.48, cam.el + (e.clientY - lastY) * 0.008));
     lastX = e.clientX; lastY = e.clientY;
-    renderBothOrbits();
+    renderBoth();
   });
   cv.addEventListener('pointerup', () => { dragging = false; });
   cv.addEventListener('wheel', e => {
     e.preventDefault();
-    cam.dist = Math.max(0.85, Math.min(3.5, cam.dist + e.deltaY * 0.0012));
-    renderBothOrbits();
+    cam.dist = Math.max(0.38, Math.min(3.4, cam.dist + e.deltaY * 0.0012));
+    renderBoth();
   }, { passive: false });
 });
 
-function tickOrbit(ts) {
-  if (!playing || curMode !== 'orbit') return;
+function tick(ts) {
+  if (!playing) return;
   if (lastTs) {
-    curSec = Math.min(maxDur, curSec + ((ts - lastTs) / 1000) * 6);
-    updateHud();
-    renderBothOrbits();
+    curSec = Math.min(maxDur, curSec + ((ts - lastTs) / 1000) * speed);
+    updateTimeHud();
+    renderBoth();
     if (curSec >= maxDur) { pause(); return; }
   }
   lastTs = ts;
-  rafId = requestAnimationFrame(tickOrbit);
+  rafId = requestAnimationFrame(tick);
 }
 
 function pause() {
   playing = false;
-  vids.forEach(v => v.pause());
   if (rafId) cancelAnimationFrame(rafId);
   lastTs = 0;
   document.getElementById('play-btn').textContent = I18N[lang].play;
 }
-async function play() {
-  if (curSec >= maxDur - 0.1) seek(0);
-  if (curMode === 'orbit') {
-    playing = true; lastTs = 0;
-    document.getElementById('play-btn').textContent = I18N[lang].pause;
-    rafId = requestAnimationFrame(tickOrbit);
-    return;
-  }
-  try {
-    await Promise.all(vids.map(v => v.play()));
-    playing = true;
-    document.getElementById('play-btn').textContent = I18N[lang].pause;
-  } catch (e) { pause(); }
+function play() {
+  if (curSec >= maxDur - 0.05) { curSec = 0; }
+  playing = true; lastTs = 0;
+  document.getElementById('play-btn').textContent = I18N[lang].pause;
+  rafId = requestAnimationFrame(tick);
 }
-function seek(t) {
-  curSec = Math.max(0, Math.min(maxDur, Number(t)));
-  if (curMode !== 'orbit') {
-    vids.forEach(v => { if (v.readyState >= 2) v.currentTime = Math.min(curSec / 6, Math.max(0, v.duration - 0.05)); });
-  } else {
-    renderBothOrbits();
-  }
-  updateHud();
-}
-function updateHud() {
+function updateTimeHud() {
   document.getElementById('seek').value = curSec;
   document.getElementById('time-lbl').textContent = curSec.toFixed(2) + ' / ' + maxDur.toFixed(0) + ' s';
   const cur = document.getElementById('cursor');
   if (cur) { const x = 52 + (curSec / maxDur) * 890; cur.setAttribute('x1', x); cur.setAttribute('x2', x); }
 }
+
 function drawChart() {
-  const ids = pairIds[curPair];
-  maxDur = Math.max(12, ...ids.map(id => byId[id].duration_s));
+  if (!curScene) return;
+  const rL = curScene.methods[leftM], rR = curScene.methods[rightM];
+  maxDur = Math.max(8, rL.duration_s, rR.duration_s);
   document.getElementById('seek').max = maxDur;
-  const y = e => 14 + (3 - Math.log10(Math.max(0.05, Math.min(1000, e)))) / 4.3 * 172;
+  const y = e => 14 + (3 - Math.log10(Math.max(0.05, Math.min(1000, e)))) / 4.3 * 168;
   let svg = '';
   [1000, 100, 10, 1, 0.1].forEach(v => {
     const yy = y(v);
     svg += '<line x1="52" x2="942" y1="' + yy + '" y2="' + yy + '" stroke="' + (v === 1 ? '#1b7a62' : '#e1e6e1') + '" ' + (v === 1 ? 'stroke-dasharray="5 4"' : '') + '/>';
     svg += '<text x="44" y="' + (yy + 4) + '" text-anchor="end">' + v + ' mm</text>';
   });
-  for (let t = 0; t <= maxDur; t += Math.max(4, Math.round(maxDur / 6))) {
-    const xx = 52 + (t / maxDur) * 890;
-    svg += '<text x="' + xx + '" y="206" text-anchor="middle">' + t + ' s</text>';
+  const stepT = Math.max(2, Math.round(maxDur / 6));
+  for (let t = 0; t <= maxDur + 0.1; t += stepT) {
+    const xx = 52 + (Math.min(t, maxDur) / maxDur) * 890;
+    svg += '<text x="' + xx + '" y="200" text-anchor="middle">' + t + ' s</text>';
   }
-  ids.forEach((id, idx) => {
-    const c = byId[id];
-    const col = idx === 0 ? '#c0392b' : '#1b7a62';
-    const d = c.curve.map((p, i) => (i ? 'L' : 'M') + (52 + (p[0] / maxDur) * 890).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ');
+  [[rL, '#d95f02'], [rR, '#1b7a62']].forEach(([rec, col]) => {
+    const d = rec.curve.map((p, i) => (i ? 'L' : 'M') + (52 + (p[0] / maxDur) * 890).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ');
     svg += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.5"/>';
   });
-  svg += '<line id="cursor" x1="52" x2="52" y1="10" y2="190" stroke="#1e272e" stroke-opacity="0.45" stroke-width="1.2"/>';
+  svg += '<line id="cursor" x1="52" x2="52" y1="10" y2="185" stroke="#1e272e" stroke-opacity="0.45" stroke-width="1.2"/>';
   document.getElementById('err-chart').innerHTML = svg;
 }
-function selectPair() {
+
+function loadSceneUI(sceneId) {
+  curScene = byScene[sceneId] || scenes24[0];
+  document.getElementById('scene-select').value = curScene.id;
   pause(); curSec = 0;
-  document.getElementById('pair-note').textContent = I18N[lang].notes[curPair];
-  const isOrbit = curMode === 'orbit';
-  document.getElementById('reset-cam-btn').hidden = !isOrbit;
-  pairIds[curPair].forEach((id, i) => {
-    const c = byId[id], suf = i === 0 ? 'a' : 'b';
-    document.getElementById('title-' + suf).textContent = id + ' · ' + fmtName(c) + ' (' + c.final_error_mm.toFixed(2) + ' mm)';
-    const st = document.getElementById('status-' + suf);
-    st.textContent = fmtOutcome(c.outcome);
-    st.className = 'pill ' + (c.outcome === 'Reached & held' ? 'good' : 'fail');
-    vids[i].hidden = isOrbit;
-    canvases[i].hidden = !isOrbit;
-    document.getElementById('hint-' + suf).hidden = !isOrbit;
-    if (!isOrbit) {
-      vids[i].poster = 'assets/' + id + '-' + curMode + '.webp';
-      vids[i].src = 'assets/' + id + '-' + curMode + '.mp4';
-      vids[i].load();
-    }
-  });
-  document.querySelectorAll('[data-pair]').forEach(b => b.classList.toggle('active', b.dataset.pair === curPair));
-  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === curMode));
-  drawChart(); updateHud();
-  if (isOrbit) renderBothOrbits();
+  const t = I18N[lang];
+  const rL = curScene.methods[leftM], rR = curScene.methods[rightM];
+  const rtL = curScene.rates[leftM], rtR = curScene.rates[rightM];
+
+  document.getElementById('title-a').textContent = t.mName[leftM] + ' · ' + rtL[0] + '/' + rtL[1] + ' (' + rL.final_error_mm.toFixed(1) + ' mm)';
+  document.getElementById('title-b').textContent = t.mName[rightM] + ' · ' + rtR[0] + '/' + rtR[1] + ' (' + rR.final_error_mm.toFixed(1) + ' mm)';
+  const sa = document.getElementById('status-a'), sb = document.getElementById('status-b');
+  sa.textContent = t.outcome[rL.outcome] || rL.outcome; sa.className = 'pill ' + (rL.strict ? 'good' : 'fail');
+  sb.textContent = t.outcome[rR.outcome] || rR.outcome; sb.className = 'pill ' + (rR.strict ? 'good' : 'fail');
+
+  const tag = t.suiteLbl[curScene.suite];
+  document.getElementById('verify-callout').innerHTML = lang === 'zh'
+    ? '📊 <strong>验证对应数据（' + tag + '）</strong>：场景 <code>' + curScene.id + '</code>（代表起点 seed ' + curScene.seed + '）— <strong>' + t.mName[leftM] + '</strong> 全起点通过 <strong>' + rtL[0] + '/' + rtL[1] + '</strong>（本例最终误差 <strong>' + rL.final_error_mm.toFixed(1) + ' mm</strong>） vs <strong>' + t.mName[rightM] + '</strong> 全起点通过 <strong>' + rtR[0] + '/' + rtR[1] + '</strong>（本例最终误差 <strong>' + rR.final_error_mm.toFixed(2) + ' mm</strong>）。可点击右上角「放大特写目标内部」看清内部毫米级间隙。'
+    : '📊 <strong>Verifies ' + tag + '</strong>: Scene <code>' + curScene.id + '</code> (seed ' + curScene.seed + ') — <strong>' + t.mName[leftM] + '</strong> passes <strong>' + rtL[0] + '/' + rtL[1] + '</strong> (final err <strong>' + rL.final_error_mm.toFixed(1) + ' mm</strong>) vs <strong>' + t.mName[rightM] + '</strong> passes <strong>' + rtR[0] + '/' + rtR[1] + '</strong> (final err <strong>' + rR.final_error_mm.toFixed(2) + ' mm</strong>). Click "Zoom Inside Target" to inspect internal clearance.';
+
+  drawChart(); updateTimeHud(); renderBoth(); render24Table();
 }
 
-document.querySelectorAll('[data-pair]').forEach(b => b.addEventListener('click', () => { curPair = b.dataset.pair; selectPair(); }));
-document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { curMode = b.dataset.mode; selectPair(); }));
-document.getElementById('play-btn').addEventListener('click', () => playing ? pause() : play());
-document.getElementById('restart-btn').addEventListener('click', () => { pause(); seek(0); });
-document.getElementById('reset-cam-btn').addEventListener('click', () => { cam.az = -0.82; cam.el = 0.42; cam.dist = 1.75; renderBothOrbits(); });
-document.getElementById('seek').addEventListener('input', e => { pause(); seek(e.target.value); });
-document.getElementById('lang-zh').addEventListener('click', () => { lang = 'zh'; localStorage.setItem('ur5_lang', 'zh'); applyLang(); if (data) selectPair(); });
-document.getElementById('lang-en').addEventListener('click', () => { lang = 'en'; localStorage.setItem('ur5_lang', 'en'); applyLang(); if (data) selectPair(); });
+function render24Table() {
+  const t = I18N[lang];
+  const rows = scenes24.filter(s => catFilter === 'all' || s.category === catFilter);
+  const pillCls = { native_geo_only:'cat-geo', ellipsoid_and_geo:'cat-ell', all_pass:'cat-all', global_boundary:'cat-bnd' };
+  const hdr = lang === 'zh'
+    ? '<thead><tr><th>场景 ID</th><th>所属表</th><th>分类结论</th><th>Sphere 通过</th><th>Ellipsoid 通过</th><th>Native-Geo 通过</th><th>代表例对比 (Ell vs Geo)</th></tr></thead>'
+    : '<thead><tr><th>Scene</th><th>Table</th><th>Category</th><th>Sphere</th><th>Ellipsoid</th><th>Native-Geo</th><th>Seed Gap (Ell vs Geo)</th></tr></thead>';
+  const body = rows.map(s => {
+    const sel = curScene && curScene.id === s.id ? ' selected' : '';
+    const rS = s.rates.sphere, rE = s.rates.ellipsoid, rG = s.rates.native_geo;
+    const eErr = s.methods.ellipsoid.final_error_mm.toFixed(1);
+    const gErr = s.methods.native_geo.final_error_mm.toFixed(2);
+    return '<tr class="clickable' + sel + '" data-sid="' + s.id + '">' +
+      '<td><code>' + s.id + '</code></td>' +
+      '<td>' + t.suiteLbl[s.suite] + '</td>' +
+      '<td><span class="pill ' + pillCls[s.category] + '">' + t.catPill[s.category] + '</span></td>' +
+      '<td>' + rS[0] + '/' + rS[1] + '</td>' +
+      '<td>' + rE[0] + '/' + rE[1] + '</td>' +
+      '<td><strong>' + rG[0] + '/' + rG[1] + '</strong></td>' +
+      '<td>' + eErr + ' mm → <strong>' + gErr + ' mm</strong></td></tr>';
+  }).join('');
+  document.getElementById('scenes24-tbl').innerHTML = hdr + '<tbody>' + body + '</tbody>';
+  document.querySelectorAll('#scenes24-tbl tr[data-sid]').forEach(tr => {
+    tr.addEventListener('click', () => { loadSceneUI(tr.dataset.sid); document.getElementById('replays').scrollIntoView({ behavior: 'smooth' }); });
+  });
+}
 
-vids[0].addEventListener('timeupdate', () => {
-  if (!playing || curMode === 'orbit') return;
-  curSec = Math.min(maxDur, vids[0].currentTime * 6);
-  if (Math.abs(vids[1].currentTime - vids[0].currentTime) > 0.15) vids[1].currentTime = Math.min(vids[0].currentTime, Math.max(0, vids[1].duration - 0.05));
-  updateHud();
-});
-vids[0].addEventListener('ended', () => pause());
+// --- SECTION 2: LIVE TABLE-TO-RAW-RUN AUDIT VERIFICATION ---
+function renderSuiteTable() {
+  if (!ledger) return;
+  const wrap = document.getElementById('summary-tbl-wrap');
+  const dbox = document.getElementById('drilldown-box');
+  document.querySelectorAll('[data-suite]').forEach(b => b.classList.toggle('active', b.dataset.suite === curSuite));
 
-Promise.all([fetch('replays.json').then(r => r.json()), fetch('replays_3d.json').then(r => r.json())]).then(([j, j3]) => {
-  data = j; byId = Object.fromEntries(j.cases.map(c => [c.id, c]));
-  data3d = j3;
-  selectPair();
-});
+  if (curSuite === 'speed_5_3') {
+    dbox.hidden = false;
+    const spd = ledger.speed_5_3, bp = ledger.broadphase_5_3;
+    wrap.innerHTML = '<table class="data"><thead><tr><th>' + (lang==='zh'?'场景 (代理数)':'Scene (Proxies)') + '</th><th>MVT</th><th>' + (lang==='zh'?'椭球裁剪':'Pruning') + '</th><th>' + (lang==='zh'?'求解器':'Solver') + '</th><th>' + (lang==='zh'?'候选对 p50':'Cands p50') + '</th><th>' + (lang==='zh'?'活跃行 p50':'Active Rows') + '</th><th>Geom (ms)</th><th>Solve (ms)</th><th>Total p50 / p99 (ms)</th></tr></thead><tbody>' +
+      spd.map(r => '<tr><td><code>' + r.scene + '</code> (' + r.proxies + ')</td><td>' + (r.use_mvt?'ON':'OFF') + '</td><td>' + (r.use_prune?'ON':'OFF') + '</td><td><strong>' + r.solver + '</strong></td><td>' + r.cand_pairs_p50 + '</td><td><strong>' + r.active_rows_p50 + '</strong></td><td>' + r.geom_ms_p50.toFixed(2) + '</td><td>' + r.solve_ms_p50.toFixed(3) + '</td><td><strong>' + r.total_ms_p50.toFixed(2) + ' / ' + r.total_ms_p99.toFixed(2) + '</strong></td></tr>').join('') +
+      '</tbody></table>';
+    document.getElementById('drilldown-head').innerHTML = lang === 'zh'
+      ? '🔍 <strong>5.3 节宽相真对手原始实测（原生 C++ 球树 vs 5 层 MVT vs 单层哈希）</strong>：下表证明 5 层 MVT 在均匀代理下 100% 退化至第 5 层 <code>[0,0,0,0,N]</code>，而 C++ 球树在全部 5 场景查询最快。'
+      : '🔍 <strong>Sec. 5.3 Broad-Phase Truth (Native C++ Ball Tree vs 5-Level MVT vs 1-Level Hash)</strong>: 5-level MVT degenerates 100% to Level 5 <code>[0,0,0,0,N]</code>; C++ Ball Tree is fastest across all 5 scenes.';
+    document.getElementById('raw-runs-wrap').innerHTML = '<table class="data"><thead><tr><th>Scene (Proxies)</th><th>MVT-5 Level Counts</th><th>Build ms (Tree / MVT-5 / MVT-1)</th><th>Query p50 ms (Brute / <strong>BallTree</strong> / MVT-5 / MVT-1)</th></tr></thead><tbody>' +
+      bp.map(r => '<tr><td><code>' + r.scene + '</code> (' + r.proxies + ')</td><td><code>' + JSON.stringify(r.mvt5_levels) + '</code></td><td>' + r.build_ms.ball_tree + ' / ' + r.build_ms.mvt5 + ' / ' + r.build_ms.mvt1_single_level + '</td><td>' + r.query_ms_p50.brute_force_numpy + ' / <strong>' + r.query_ms_p50.ball_tree_batch + '</strong> / ' + r.query_ms_p50.mvt5_batch + ' / ' + r.query_ms_p50.mvt1_single_level_batch + '</td></tr>').join('') +
+      '</tbody></table>';
+    return;
+  }
+
+  if (curSuite === 'sim2real_39') {
+    dbox.hidden = true;
+    const st = ledger.sim2real_39;
+    wrap.innerHTML = '<table class="data"><thead><tr><th>' + (lang==='zh'?'扰动条件':'Perturbation') + '</th><th>' + (lang==='zh'?'安全成功':'Safe Success') + '</th><th>' + (lang==='zh'?'碰撞数':'Collisions') + '</th><th>' + (lang==='zh'?'最差真实环境间隙':'Worst True Clearance') + '</th></tr></thead><tbody>' +
+      Object.entries(st).map(([k, v]) => '<tr><td><code>' + k + '</code></td><td><strong>' + v.safe_success + '/' + v.total + ' (' + v.pct + '%)</strong></td><td><strong>' + v.collisions + '</strong></td><td>' + v.worst_env_clear_mm + ' mm</td></tr>').join('') +
+      '</tbody></table>';
+    return;
+  }
+
+  dbox.hidden = false;
+  const suiteObj = ledger[curSuite];
+  const methods = Object.keys(suiteObj);
+  if (!selectedMethod || !suiteObj[selectedMethod]) selectedMethod = methods[methods.length - 1];
+
+  const rows = methods.map(m => {
+    const recs = suiteObj[m];
+    const n = recs.length, ok = recs.filter(r => r.ok).length, co = recs.filter(r => r.co).length;
+    const p50s = recs.map(r => r.p50).sort((a,b)=>a-b);
+    const p99s = recs.map(r => r.p99).sort((a,b)=>a-b);
+    const med50 = p50s.length ? p50s[Math.floor(p50s.length/2)] : 0;
+    const hi99 = p99s.length ? p99s[Math.floor(p99s.length*0.95)] : 0;
+    const sel = m === selectedMethod ? ' selected' : '';
+    return '<tr class="clickable' + sel + '" data-m="' + m + '"><td><strong>' + m + '</strong></td><td><strong>' + ok + '/' + n + ' (' + (100*ok/Math.max(n,1)).toFixed(1) + '%)</strong></td><td>' + (co > 0 ? '<span class="pill fail">' + co + '</span>' : '<span class="pill good">0</span>') + '</td><td>' + med50.toFixed(2) + ' ms</td><td>' + hi99.toFixed(2) + ' ms</td><td>' + (lang==='zh'?'点击展开全部 ' + n + ' 条 →':'Inspect all ' + n + ' runs →') + '</td></tr>';
+  }).join('');
+
+  wrap.innerHTML = '<table class="data"><thead><tr><th>' + (lang==='zh'?'方法 (点击行查验原始逐例记录)':'Method (click row to audit raw runs)') + '</th><th>' + (lang==='zh'?'严格成功 (实时统计)':'Strict Success (Live)') + '</th><th>' + (lang==='zh'?'碰撞数':'Collisions') + '</th><th>Step p50</th><th>Step p99</th><th>' + (lang==='zh'?'操作':'Action') + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  wrap.querySelectorAll('tr[data-m]').forEach(tr => tr.addEventListener('click', () => { selectedMethod = tr.dataset.m; renderSuiteTable(); }));
+
+  // Render raw individual runs for selectedMethod
+  const recs = suiteObj[selectedMethod];
+  const okN = recs.filter(r => r.ok).length;
+  document.getElementById('drilldown-head').innerHTML = lang === 'zh'
+    ? '📋 <strong>原始逐次台账明细 — ' + selectedMethod + '</strong>：共 <strong>' + recs.length + '</strong> 次独立运行，严格成功 <strong>' + okN + '</strong> 次（' + (100*okN/Math.max(recs.length,1)).toFixed(1) + '%），碰撞 <strong>' + recs.filter(r=>r.co).length + '</strong> 次。点击含 3D 按钮的行可直接跳至该场景 3D 回放。'
+    : '📋 <strong>Raw Per-Run Audit Ledger — ' + selectedMethod + '</strong>: <strong>' + recs.length + '</strong> runs, <strong>' + okN + '</strong> strict successes (' + (100*okN/Math.max(recs.length,1)).toFixed(1) + '%), <strong>' + recs.filter(r=>r.co).length + '</strong> collisions.';
+
+  document.getElementById('raw-runs-wrap').innerHTML = '<table class="data"><thead><tr><th>Scene</th><th>Seed</th><th>Result</th><th>Final Err (mm)</th><th>Min Env (mm)</th><th>Min Self (mm)</th><th>p50 / p99 (ms)</th><th>Mode / Replay</th></tr></thead><tbody>' +
+    recs.map(r => {
+      const has3d = !!byScene[r.s];
+      return '<tr><td><code>' + r.s + '</code></td><td>' + r.sd + '</td><td><span class="pill ' + (r.ok?'good':'fail') + '">' + (r.ok?(lang==='zh'?'通过':'PASS'):(r.co?(lang==='zh'?'碰撞':'COLL'):(lang==='zh'?'未通过':'FAIL'))) + '</span></td><td>' + r.err.toFixed(2) + '</td><td>' + r.env.toFixed(1) + '</td><td>' + r.slf.toFixed(1) + '</td><td>' + r.p50.toFixed(2) + ' / ' + r.p99.toFixed(2) + '</td><td>' + r.m + (has3d ? ' <button class="btn" style="padding:2px 7px;font-size:11px;" data-jump="' + r.s + '">▶ 3D</button>' : '') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+
+  document.querySelectorAll('button[data-jump]').forEach(b => b.addEventListener('click', () => {
+    loadSceneUI(b.dataset.jump);
+    document.getElementById('replays').scrollIntoView({ behavior: 'smooth' });
+  }));
+}
+
+function applyLang() {
+  const t = I18N[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.getElementById('lang-zh').classList.toggle('active', lang === 'zh');
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  document.getElementById('nav-replays').textContent = t.navReplays;
+  document.getElementById('nav-verify').textContent = t.navVerify;
+  document.getElementById('nav-paper').textContent = t.navPaper;
+  document.getElementById('nav-old900').textContent = t.navOld900;
+  document.getElementById('nav-lib').textContent = t.navLib;
+  document.getElementById('hero-title').textContent = t.heroTitle;
+  document.getElementById('hero-sub').textContent = t.heroSub;
+  document.getElementById('hero-badges').innerHTML = t.badges.map(([cls, txt]) => '<span class="badge ' + cls + '">' + txt + '</span>').join('');
+  document.getElementById('sec-replay-title').textContent = t.secReplay;
+  document.getElementById('lbl-scene').textContent = t.lblScene;
+  document.getElementById('lbl-left').textContent = t.lblLeft;
+  document.getElementById('zoom-btn').textContent = zoomTarget ? t.zoomOut : t.zoomIn;
+  document.getElementById('reset-cam-btn').textContent = t.resetCam;
+  document.getElementById('play-btn').textContent = playing ? t.pause : t.play;
+  document.getElementById('restart-btn').textContent = t.restart;
+  document.getElementById('hint-a').textContent = t.orbitHint;
+  document.getElementById('hint-b').textContent = t.orbitHint;
+  document.getElementById('all24-title').textContent = t.all24Title;
+  document.getElementById('cf-all').textContent = t.cats.all;
+  document.getElementById('cf-geo').textContent = t.cats.native_geo_only;
+  document.getElementById('cf-ell').textContent = t.cats.ellipsoid_and_geo;
+  document.getElementById('cf-pass').textContent = t.cats.all_pass;
+  document.getElementById('cf-bnd').textContent = t.cats.global_boundary;
+  document.getElementById('sec-verify-title').textContent = t.secVerify;
+  document.getElementById('sec-verify-desc').textContent = t.secVerifyDesc;
+  document.getElementById('st-ho109').textContent = t.stHo109;
+  document.getElementById('st-f320').textContent = t.stF320;
+  document.getElementById('st-spd').textContent = t.stSpd;
+  document.getElementById('st-on80').textContent = t.stOn80;
+  document.getElementById('st-on109').textContent = t.stOn109;
+  document.getElementById('st-str').textContent = t.stStr;
+  document.getElementById('dl-ledger').textContent = t.dlLedger;
+  document.getElementById('btn-paper').textContent = t.btnPaper;
+  document.getElementById('btn-deriv').textContent = t.btnDeriv;
+  document.getElementById('dl-paper').textContent = t.dlPaper;
+  document.getElementById('dl-paper').href = t.dlPaperHref;
+  document.getElementById('dl-deriv').textContent = t.dlDeriv;
+  document.getElementById('dl-deriv').href = t.dlDerivHref;
+
+  if (curScene) loadSceneUI(curScene.id);
+  if (ledger) renderSuiteTable();
+  renderDoc(DOCS[lang][docKind]);
+}
 
 function renderDoc(md) {
   const stash = [];
@@ -541,29 +675,65 @@ function renderDoc(md) {
   if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([el]);
 }
 
+// Event bindings
+document.getElementById('lang-zh').addEventListener('click', () => { lang = 'zh'; localStorage.setItem('ur5_lang', 'zh'); applyLang(); });
+document.getElementById('lang-en').addEventListener('click', () => { lang = 'en'; localStorage.setItem('ur5_lang', 'en'); applyLang(); });
+document.getElementById('scene-select').addEventListener('change', e => loadSceneUI(e.target.value));
+document.getElementById('left-method').addEventListener('change', e => { leftM = e.target.value; loadSceneUI(curScene.id); });
+document.getElementById('right-method').addEventListener('change', e => { rightM = e.target.value; loadSceneUI(curScene.id); });
+document.getElementById('play-btn').addEventListener('click', () => playing ? pause() : play());
+document.getElementById('restart-btn').addEventListener('click', () => { pause(); curSec = 0; updateTimeHud(); renderBoth(); });
+document.getElementById('seek').addEventListener('input', e => { pause(); curSec = Number(e.target.value); updateTimeHud(); renderBoth(); });
+document.getElementById('zoom-btn').addEventListener('click', () => {
+  zoomTarget = !zoomTarget;
+  cam.dist = zoomTarget ? 0.56 : 1.72;
+  document.getElementById('zoom-btn').classList.toggle('zoom-on', zoomTarget);
+  document.getElementById('zoom-btn').textContent = zoomTarget ? I18N[lang].zoomOut : I18N[lang].zoomIn;
+  renderBoth();
+});
+document.getElementById('reset-cam-btn').addEventListener('click', () => {
+  zoomTarget = false; cam.az = -0.78; cam.el = 0.42; cam.dist = 1.72;
+  document.getElementById('zoom-btn').classList.remove('zoom-on');
+  document.getElementById('zoom-btn').textContent = I18N[lang].zoomIn;
+  renderBoth();
+});
+document.querySelectorAll('[data-spd]').forEach(b => b.addEventListener('click', () => {
+  speed = Number(b.dataset.spd);
+  document.querySelectorAll('[data-spd]').forEach(x => x.classList.toggle('active', x === b));
+}));
+document.querySelectorAll('#cat-filters button').forEach(b => b.addEventListener('click', () => {
+  catFilter = b.dataset.cat;
+  document.querySelectorAll('#cat-filters button').forEach(x => x.classList.toggle('active', x === b));
+  render24Table();
+}));
+document.querySelectorAll('[data-suite]').forEach(b => b.addEventListener('click', () => {
+  curSuite = b.dataset.suite; selectedMethod = null; renderSuiteTable();
+}));
 document.getElementById('btn-paper').addEventListener('click', () => {
-  docKind = 'paper';
-  document.getElementById('btn-paper').classList.add('active');
-  document.getElementById('btn-deriv').classList.remove('active');
+  docKind = 'paper'; document.getElementById('btn-paper').classList.add('active'); document.getElementById('btn-deriv').classList.remove('active');
   renderDoc(DOCS[lang].paper);
 });
 document.getElementById('btn-deriv').addEventListener('click', () => {
-  docKind = 'deriv';
-  document.getElementById('btn-deriv').classList.add('active');
-  document.getElementById('btn-paper').classList.remove('active');
+  docKind = 'deriv'; document.getElementById('btn-deriv').classList.add('active'); document.getElementById('btn-paper').classList.remove('active');
   renderDoc(DOCS[lang].deriv);
 });
 
-const initAll = () => {
+// Load data
+Promise.all([fetch('all_24_scenes_3d.json').then(r => r.json()), fetch('master_ledger.json').then(r => r.json())]).then(([s24, led]) => {
+  scenes24 = s24.scenes;
+  byScene = Object.fromEntries(scenes24.map(s => [s.id, s]));
+  ledger = led;
+  const sel = document.getElementById('scene-select');
+  sel.innerHTML = scenes24.map(s => {
+    const tag = s.category === 'native_geo_only' ? '★ ' : '';
+    return '<option value="' + s.id + '">' + tag + s.id + ' (Ell ' + s.rates.ellipsoid[0] + '/' + s.rates.ellipsoid[1] + ' vs Geo ' + s.rates.native_geo[0] + '/' + s.rates.native_geo[1] + ')</option>';
+  }).join('');
   if (location.hash === '#deriv') {
-    docKind = 'deriv';
-    document.getElementById('btn-deriv').classList.add('active');
-    document.getElementById('btn-paper').classList.remove('active');
+    docKind = 'deriv'; document.getElementById('btn-deriv').classList.add('active'); document.getElementById('btn-paper').classList.remove('active');
   }
+  curScene = byScene['mbm_box_deep'] || scenes24[0]; // Default: Sphere 0/15 (301.6mm), Ellipsoid 0/15 (283.6mm) vs Native-Geo 9/15 (0.6mm)!
   applyLang();
-};
-window.addEventListener('load', initAll);
-initAll();
+});
 </script>
 </body>
 </html>
