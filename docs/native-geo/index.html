@@ -109,24 +109,22 @@ window.MathJax = {
     <div class="badges" id="hero-badges"></div>
   </section>
 
-  <!-- SECTION 1: ALL 24 SCENES INTERACTIVE 3D REPLAY + TARGET ZOOM + SPEED CONTROL -->
+  <!-- SECTION 1: ALL 24 SCENES x 7 METHODS + ONLINE BLINDSPOT x 6 STRATEGIES 3D REPLAY -->
   <section id="replays" class="section-card">
     <h2 class="section-title" id="sec-replay-title"></h2>
-    <div class="controls">
-      <label style="font-size:13px;font-weight:700;" id="lbl-scene"></label>
-      <select id="scene-select" class="sel" style="min-width:290px;"></select>
-      <label style="font-size:13px;font-weight:700;margin-left:6px;" id="lbl-left"></label>
-      <select id="left-method" class="sel">
-        <option value="ellipsoid">LiuQP-Ellipsoid</option>
-        <option value="sphere">LiuQP-Sphere</option>
-      </select>
-      <label style="font-size:13px;font-weight:700;" id="lbl-right">vs</label>
-      <select id="right-method" class="sel">
-        <option value="native_geo">Native-Geo (Ours)</option>
-        <option value="ellipsoid">LiuQP-Ellipsoid</option>
-      </select>
+    <div class="controls" style="margin-bottom:10px;">
+      <button class="tab active" id="vmode-static"></button>
+      <button class="tab" id="vmode-online"></button>
       <button id="zoom-btn" class="btn" style="margin-left:auto;"></button>
       <button id="reset-cam-btn" class="btn"></button>
+    </div>
+    <div class="controls">
+      <label style="font-size:13px;font-weight:700;" id="lbl-scene"></label>
+      <select id="scene-select" class="sel" style="min-width:270px;"></select>
+      <label style="font-size:13px;font-weight:700;margin-left:4px;" id="lbl-left"></label>
+      <select id="left-method" class="sel"></select>
+      <label style="font-size:13px;font-weight:700;" id="lbl-right">vs</label>
+      <select id="right-method" class="sel"></select>
     </div>
 
     <div class="callout" id="verify-callout"></div>
@@ -225,7 +223,8 @@ const I18N = {
     heroTitle: 'Native-Geo LiuQP：受限窄通道下的硬实时纯原生反应式控制与全量可查验平台',
     heroSub: '全部 24 场景 3D 交互回放（支持 360° 拖动旋转、目标内部放大特写、0.5×–4× 调速）+ 3,919 条逐次实验原始台账实时汇总查验（表 1 / 表 2 / 5.3 节速度与球树 / 80 组盲区 / 39 组压测），彻底杜绝“只挑少数视频”或“汇总表与实验脱节”。',
     badges: [['hi','MBM 窄通道 90.0% (81/90)'],['hi','冻结未见 74.3% (+44/-0, p=1.14e-13)'],['','3,919 条原始记录全公开'],['','Step p50/p99: 2.05 / 4.05 ms'],['','在线盲区 30 → 0 碰撞']],
-    secReplay: '一、全部 24 个场景 3D 交互回放对比（默认展示仅 Native-Geo 能突破的场景）',
+    secReplay: '一、全方案 3D 交互回放（静态 24 场景 × 7 方案 + 在线严重盲区 × 6 策略，共 192 条 3D 轨迹）',
+    vmStatic: '静态环境：24 场景 × 7 种方案 (168 条)', vmOnline: '在线严重盲区：4 场景 × 6 种策略 (24 条)',
     lblScene: '选择场景：', lblLeft: '左侧对照：',
     zoomIn: '🔎 放大特写目标内部', zoomOut: '🌐 返回全局视角', resetCam: '⌖ 重置角度',
     play: '▶ 播放', pause: 'Ⅱ 暂停', restart: '↺ 重置',
@@ -243,7 +242,14 @@ const I18N = {
     dlPaperHref: 'Native_Geo_LiuQP_Paper.md',
     dlDerivHref: 'Native_LiuQP_%E5%8E%9F%E7%90%86%E6%8E%A8%E5%AF%BC%E4%B8%8E%E5%AE%8C%E6%95%B4%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A.md',
     outcome: { 'Reached & held':'到达并保持 (<1 mm)', 'Not reached':'未到达 (卡死)', 'Collision':'发生碰撞' },
-    mName: { sphere:'原版球体 LiuQP-Sphere', ellipsoid:'原版椭球 LiuQP-Ellipsoid', native_geo:'Native-Geo (本文)' },
+    mName: {
+      sphere:'原版球体 LiuQP-Sphere', ellipsoid:'原版椭球 LiuQP-Ellipsoid', neo:'NEO-Ellipsoid',
+      native_dither:'随机扰动 Ellip+Dither', native_modds:'解析绕流 Ellip+ModDS',
+      native_unified:'回退状态机消融 Native-Unified', native_geo:'Native-Geo (本文)',
+      unknown_sphere:'未知原版 Sphere (3 相机)', unknown_ellipsoid:'未知原版 Ellipsoid (3 相机)',
+      optimistic_geo:'无防护乐观 Native-Geo (30 碰撞)', hard_freeze:'硬冻结前沿消融 (0/80)',
+      soft_crawl:'纯软件：三态+远端爬行+主动扫视 (3 相机)', multiview_crawl:'多视角+三态前沿爬行 (0 碰撞, 本文)'
+    },
     suiteLbl: { heldout:'表 1 · 冻结未见 109', existing:'表 2 · 原有 320' }
   },
   en: {
@@ -251,8 +257,9 @@ const I18N = {
     heroTitle: 'Native-Geo LiuQP: Hard Real-Time Reactive Control & Full 3,919-Run Verification Workbench',
     heroSub: 'Interactive 3D replays for ALL 24 scenes (360° drag-to-rotate, close-up zoom inside target, 0.5×–4× speed) paired on the same page with live-verified summary tables and all 3,919 individual raw run records (Tables 1–5, Sec. 5.3 compute & Ball-Tree benchmarks).',
     badges: [['hi','MBM Narrow 90.0% (81/90)'],['hi','Held-Out 74.3% (+44/-0, p=1.14e-13)'],['','All 3,919 Raw Runs Public'],['','Step p50/p99: 2.05 / 4.05 ms'],['','Blind-Spot 30 → 0 Coll']],
-    secReplay: '1. Interactive 3D Replay Explorer for ALL 24 Scenes (Defaults to Native-Geo-Only Breakthroughs)',
-    lblScene: 'Scene:', lblLeft: 'Left Baseline:',
+    secReplay: '1. Full-Coverage 3D Replay Explorer (24 Static Scenes × 7 Methods + Online Blind-Spot × 6 Strategies = 192 Trajectories)',
+    vmStatic: 'Static: 24 Scenes × 7 Methods (168)', vmOnline: 'Online Blind-Spot: 4 Scenes × 6 Strategies (24)',
+    lblScene: 'Scene:', lblLeft: 'Left:',
     zoomIn: '🔎 Zoom Inside Target', zoomOut: '🌐 Full Arm View', resetCam: '⌖ Reset View',
     play: '▶ Play', pause: 'Ⅱ Pause', restart: '↺ Restart',
     orbitHint: 'Drag 360° to rotate · Scroll to zoom',
@@ -269,14 +276,24 @@ const I18N = {
     dlPaperHref: 'Native_Geo_LiuQP_Paper_EN.md',
     dlDerivHref: 'Native_LiuQP_Derivation_and_Report_EN.md',
     outcome: { 'Reached & held':'Reached & held (<1 mm)', 'Not reached':'Not reached (Stalled)', 'Collision':'Collision' },
-    mName: { sphere:'LiuQP-Sphere (Base)', ellipsoid:'LiuQP-Ellipsoid (Base)', native_geo:'Native-Geo (Ours)' },
+    mName: {
+      sphere:'LiuQP-Sphere (Base)', ellipsoid:'LiuQP-Ellipsoid (Base)', neo:'NEO-Ellipsoid',
+      native_dither:'Ellip + Dither', native_modds:'Ellip + ModDS',
+      native_unified:'Native-Unified (Abl.)', native_geo:'Native-Geo (Ours)',
+      unknown_sphere:'Unknown Sphere (3 cam)', unknown_ellipsoid:'Unknown Ellipsoid (3 cam)',
+      optimistic_geo:'Optimistic Native-Geo (30 coll)', hard_freeze:'Hard Freeze Frontier (0/80)',
+      soft_crawl:'Soft Crawl + Active-Look (3 cam)', multiview_crawl:'Multiview + Soft Crawl (0 coll, Ours)'
+    },
     suiteLbl: { heldout:'Table 1 · Held-Out 109', existing:'Table 2 · Full 320' }
   }
 };
 
 let lang = localStorage.getItem('ur5_lang') === 'en' ? 'en' : 'zh';
-let docKind = 'paper', scenes24 = [], byScene = {}, curScene = null, leftM = 'ellipsoid', rightM = 'native_geo';
+let docKind = 'paper', vmode = 'static', scenes24 = [], byScene = {}, onlineScenes = [], byOnline = {};
+let curScene = null, leftM = 'ellipsoid', rightM = 'native_geo';
 let catFilter = 'all', ledger = null, curSuite = 'heldout_109', selectedMethod = null;
+const STATIC_METHODS = ['sphere', 'ellipsoid', 'neo', 'native_dither', 'native_modds', 'native_unified', 'native_geo'];
+const ONLINE_METHODS = ['unknown_sphere', 'unknown_ellipsoid', 'optimistic_geo', 'hard_freeze', 'soft_crawl', 'multiview_crawl'];
 let curSec = 0, maxDur = 30, playing = false, speed = 1.0, zoomTarget = false, rafId = null, lastTs = 0;
 
 // Shared 3D orbit camera
@@ -497,26 +514,58 @@ function drawChart() {
   document.getElementById('err-chart').innerHTML = svg;
 }
 
+function populateControls() {
+  const t = I18N[lang];
+  const isStatic = vmode === 'static';
+  document.getElementById('vmode-static').classList.toggle('active', isStatic);
+  document.getElementById('vmode-online').classList.toggle('active', !isStatic);
+  const mlist = isStatic ? STATIC_METHODS : ONLINE_METHODS;
+  if (!mlist.includes(leftM)) leftM = isStatic ? 'ellipsoid' : 'optimistic_geo';
+  if (!mlist.includes(rightM)) rightM = isStatic ? 'native_geo' : 'multiview_crawl';
+  const mOpts = mlist.map(k => '<option value="' + k + '">' + t.mName[k] + '</option>').join('');
+  document.getElementById('left-method').innerHTML = mOpts;
+  document.getElementById('right-method').innerHTML = mOpts;
+  document.getElementById('left-method').value = leftM;
+  document.getElementById('right-method').value = rightM;
+
+  const sel = document.getElementById('scene-select');
+  if (isStatic) {
+    sel.innerHTML = scenes24.map(s => {
+      const tag = s.category === 'native_geo_only' ? '★ ' : '';
+      return '<option value="' + s.id + '">' + tag + s.id + ' (Ell ' + s.rates.ellipsoid[0] + '/' + s.rates.ellipsoid[1] + ' vs Geo ' + s.rates.native_geo[0] + '/' + s.rates.native_geo[1] + ')</option>';
+    }).join('');
+  } else {
+    sel.innerHTML = onlineScenes.map(s => '<option value="' + s.id + '">[Online Blind-Spot] ' + s.id + ' (seed ' + s.seed + ')</option>').join('');
+  }
+}
+
 function loadSceneUI(sceneId) {
-  curScene = byScene[sceneId] || scenes24[0];
+  const isStatic = vmode === 'static';
+  curScene = isStatic ? (byScene[sceneId] || scenes24[0]) : (byOnline[sceneId] || onlineScenes[0]);
+  if (!curScene) return;
   document.getElementById('scene-select').value = curScene.id;
   pause(); curSec = 0;
   const t = I18N[lang];
   const rL = curScene.methods[leftM], rR = curScene.methods[rightM];
-  const rtL = curScene.rates[leftM], rtR = curScene.rates[rightM];
 
-  document.getElementById('title-a').textContent = t.mName[leftM] + ' · ' + rtL[0] + '/' + rtL[1] + ' (' + rL.final_error_mm.toFixed(1) + ' mm)';
-  document.getElementById('title-b').textContent = t.mName[rightM] + ' · ' + rtR[0] + '/' + rtR[1] + ' (' + rR.final_error_mm.toFixed(1) + ' mm)';
+  if (isStatic && curScene.rates && curScene.rates[leftM] && curScene.rates[rightM]) {
+    const rtL = curScene.rates[leftM], rtR = curScene.rates[rightM];
+    document.getElementById('title-a').textContent = t.mName[leftM] + ' · ' + rtL[0] + '/' + rtL[1] + ' (' + rL.final_error_mm.toFixed(1) + ' mm)';
+    document.getElementById('title-b').textContent = t.mName[rightM] + ' · ' + rtR[0] + '/' + rtR[1] + ' (' + rR.final_error_mm.toFixed(1) + ' mm)';
+  } else {
+    document.getElementById('title-a').textContent = t.mName[leftM] + ' (' + rL.final_error_mm.toFixed(1) + ' mm)';
+    document.getElementById('title-b').textContent = t.mName[rightM] + ' (' + rR.final_error_mm.toFixed(1) + ' mm)';
+  }
   const sa = document.getElementById('status-a'), sb = document.getElementById('status-b');
   sa.textContent = t.outcome[rL.outcome] || rL.outcome; sa.className = 'pill ' + (rL.strict ? 'good' : 'fail');
   sb.textContent = t.outcome[rR.outcome] || rR.outcome; sb.className = 'pill ' + (rR.strict ? 'good' : 'fail');
 
-  const tag = t.suiteLbl[curScene.suite];
+  const tag = isStatic ? t.suiteLbl[curScene.suite] : (lang === 'zh' ? '表 4A · 80 组严重遮挡盲区 6 策略消融' : 'Table 4A · 80 Severe-Occlusion Blind-Spot 6-Strategy Ablation');
   document.getElementById('verify-callout').innerHTML = lang === 'zh'
-    ? '📊 <strong>验证对应数据（' + tag + '）</strong>：场景 <code>' + curScene.id + '</code>（代表起点 seed ' + curScene.seed + '）— <strong>' + t.mName[leftM] + '</strong> 全起点通过 <strong>' + rtL[0] + '/' + rtL[1] + '</strong>（本例最终误差 <strong>' + rL.final_error_mm.toFixed(1) + ' mm</strong>） vs <strong>' + t.mName[rightM] + '</strong> 全起点通过 <strong>' + rtR[0] + '/' + rtR[1] + '</strong>（本例最终误差 <strong>' + rR.final_error_mm.toFixed(2) + ' mm</strong>）。可点击右上角「放大特写目标内部」看清内部毫米级间隙。'
-    : '📊 <strong>Verifies ' + tag + '</strong>: Scene <code>' + curScene.id + '</code> (seed ' + curScene.seed + ') — <strong>' + t.mName[leftM] + '</strong> passes <strong>' + rtL[0] + '/' + rtL[1] + '</strong> (final err <strong>' + rL.final_error_mm.toFixed(1) + ' mm</strong>) vs <strong>' + t.mName[rightM] + '</strong> passes <strong>' + rtR[0] + '/' + rtR[1] + '</strong> (final err <strong>' + rR.final_error_mm.toFixed(2) + ' mm</strong>). Click "Zoom Inside Target" to inspect internal clearance.';
+    ? '📊 <strong>验证对应数据（' + tag + '）</strong>：场景 <code>' + curScene.id + '</code>（seed ' + curScene.seed + '）— <strong>' + t.mName[leftM] + '</strong>（最终误差 <strong>' + rL.final_error_mm.toFixed(1) + ' mm</strong>，' + (t.outcome[rL.outcome] || rL.outcome) + '） vs <strong>' + t.mName[rightM] + '</strong>（最终误差 <strong>' + rR.final_error_mm.toFixed(2) + ' mm</strong>，' + (t.outcome[rR.outcome] || rR.outcome) + '）。点击右上角「🔎 放大特写目标内部」看清内部间隙。'
+    : '📊 <strong>Verifies ' + tag + '</strong>: Scene <code>' + curScene.id + '</code> (seed ' + curScene.seed + ') — <strong>' + t.mName[leftM] + '</strong> (final err <strong>' + rL.final_error_mm.toFixed(1) + ' mm</strong>, ' + rL.outcome + ') vs <strong>' + t.mName[rightM] + '</strong> (final err <strong>' + rR.final_error_mm.toFixed(2) + ' mm</strong>, ' + rR.outcome + ').';
 
-  drawChart(); updateTimeHud(); renderBoth(); render24Table();
+  drawChart(); updateTimeHud(); renderBoth(); if (isStatic) render24Table();
 }
 
 function render24Table() {
@@ -629,6 +678,8 @@ function applyLang() {
   document.getElementById('hero-sub').textContent = t.heroSub;
   document.getElementById('hero-badges').innerHTML = t.badges.map(([cls, txt]) => '<span class="badge ' + cls + '">' + txt + '</span>').join('');
   document.getElementById('sec-replay-title').textContent = t.secReplay;
+  document.getElementById('vmode-static').textContent = t.vmStatic;
+  document.getElementById('vmode-online').textContent = t.vmOnline;
   document.getElementById('lbl-scene').textContent = t.lblScene;
   document.getElementById('lbl-left').textContent = t.lblLeft;
   document.getElementById('zoom-btn').textContent = zoomTarget ? t.zoomOut : t.zoomIn;
@@ -659,7 +710,7 @@ function applyLang() {
   document.getElementById('dl-deriv').textContent = t.dlDeriv;
   document.getElementById('dl-deriv').href = t.dlDerivHref;
 
-  if (curScene) loadSceneUI(curScene.id);
+  if (scenes24.length) { populateControls(); loadSceneUI(curScene ? curScene.id : 'mbm_box_deep'); }
   if (ledger) renderSuiteTable();
   renderDoc(DOCS[lang][docKind]);
 }
@@ -718,20 +769,29 @@ document.getElementById('btn-deriv').addEventListener('click', () => {
   renderDoc(DOCS[lang].deriv);
 });
 
+document.getElementById('vmode-static').addEventListener('click', () => {
+  vmode = 'static'; leftM = 'ellipsoid'; rightM = 'native_geo';
+  populateControls(); loadSceneUI('mbm_box_deep');
+});
+document.getElementById('vmode-online').addEventListener('click', () => {
+  vmode = 'online'; leftM = 'optimistic_geo'; rightM = 'multiview_crawl';
+  populateControls(); loadSceneUI('exit');
+});
 // Load data
-Promise.all([fetch('all_24_scenes_3d.json').then(r => r.json()), fetch('master_ledger.json').then(r => r.json())]).then(([s24, led]) => {
+Promise.all([
+  fetch('all_24_scenes_3d.json').then(r => r.json()),
+  fetch('online_blindspot_3d.json').then(r => r.json()),
+  fetch('master_ledger.json').then(r => r.json())
+]).then(([s24, on3d, led]) => {
   scenes24 = s24.scenes;
   byScene = Object.fromEntries(scenes24.map(s => [s.id, s]));
+  onlineScenes = on3d.scenes;
+  byOnline = Object.fromEntries(onlineScenes.map(s => [s.id, s]));
   ledger = led;
-  const sel = document.getElementById('scene-select');
-  sel.innerHTML = scenes24.map(s => {
-    const tag = s.category === 'native_geo_only' ? '★ ' : '';
-    return '<option value="' + s.id + '">' + tag + s.id + ' (Ell ' + s.rates.ellipsoid[0] + '/' + s.rates.ellipsoid[1] + ' vs Geo ' + s.rates.native_geo[0] + '/' + s.rates.native_geo[1] + ')</option>';
-  }).join('');
   if (location.hash === '#deriv') {
     docKind = 'deriv'; document.getElementById('btn-deriv').classList.add('active'); document.getElementById('btn-paper').classList.remove('active');
   }
-  curScene = byScene['mbm_box_deep'] || scenes24[0]; // Default: Sphere 0/15 (301.6mm), Ellipsoid 0/15 (283.6mm) vs Native-Geo 9/15 (0.6mm)!
+  curScene = byScene['mbm_box_deep'] || scenes24[0];
   applyLang();
 });
 </script>
