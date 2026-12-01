@@ -252,8 +252,9 @@ document.getElementById('btn-deriv').addEventListener('click', () => {
   document.getElementById('btn-paper').classList.remove('active');
   renderDoc(DERIV_MD);
 });
-window.addEventListener('load', () => renderDoc(PAPER_MD));
-renderDoc(PAPER_MD);
+const initDoc = () => { if (location.hash === '#deriv') { document.getElementById('btn-deriv').click(); document.getElementById('paper').scrollIntoView(); } else { renderDoc(PAPER_MD); } };
+window.addEventListener('load', initDoc);
+initDoc();
 </script>
 </body>
 </html>
