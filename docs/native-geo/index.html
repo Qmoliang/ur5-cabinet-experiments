@@ -211,7 +211,20 @@ const I18N = {
 };
 
 const pairIds = { mbm: ['G01', 'G02'], wall: ['G03', 'G04'], online: ['G05', 'G06'] };
-let lang = 'zh', docKind = 'paper', curPair = 'mbm', curMode = 'real', curSec = 0, playing = false, maxDur = 24;
+
+const CASE_ZH = {
+  G01: 'MBM 薄书架+立柱 / 原版椭球 LiuQP',
+  G02: 'MBM 薄书架+立柱 / Native-Geo (本文)',
+  G03: '高墙沿局部最优 / 原版椭球 LiuQP',
+  G04: '高墙沿局部最优 / Native-Geo (本文)',
+  G05: '在线未知盲区 / 乐观 Native-Geo',
+  G06: '在线未知盲区 / 多视角 + 前沿爬行 (本文)'
+};
+const OUTCOME_ZH = { 'Reached & held': '到达并保持', 'Not reached': '未到达', 'Collision': '发生碰撞' };
+function fmtName(c) { return lang === 'zh' ? (CASE_ZH[c.id] || c.name) : c.name; }
+function fmtOutcome(o) { return lang === 'zh' ? (OUTCOME_ZH[o] || o) : o; }
+
+let lang = (localStorage.getItem('ur5_lang') === 'en' ? 'en' : 'zh'), docKind = 'paper', curPair = 'mbm', curMode = 'real', curSec = 0, playing = false, maxDur = 24;
 let data = null, byId = {}, data3d = null;
 let rafId = null, lastTs = 0;
 
@@ -475,9 +488,9 @@ function selectPair() {
   document.getElementById('reset-cam-btn').hidden = !isOrbit;
   pairIds[curPair].forEach((id, i) => {
     const c = byId[id], suf = i === 0 ? 'a' : 'b';
-    document.getElementById('title-' + suf).textContent = id + ' · ' + c.name + ' (' + c.final_error_mm.toFixed(2) + ' mm)';
+    document.getElementById('title-' + suf).textContent = id + ' · ' + fmtName(c) + ' (' + c.final_error_mm.toFixed(2) + ' mm)';
     const st = document.getElementById('status-' + suf);
-    st.textContent = c.outcome;
+    st.textContent = fmtOutcome(c.outcome);
     st.className = 'pill ' + (c.outcome === 'Reached & held' ? 'good' : 'fail');
     vids[i].hidden = isOrbit;
     canvases[i].hidden = !isOrbit;
@@ -500,8 +513,8 @@ document.getElementById('play-btn').addEventListener('click', () => playing ? pa
 document.getElementById('restart-btn').addEventListener('click', () => { pause(); seek(0); });
 document.getElementById('reset-cam-btn').addEventListener('click', () => { cam.az = -0.82; cam.el = 0.42; cam.dist = 1.75; renderBothOrbits(); });
 document.getElementById('seek').addEventListener('input', e => { pause(); seek(e.target.value); });
-document.getElementById('lang-zh').addEventListener('click', () => { lang = 'zh'; applyLang(); });
-document.getElementById('lang-en').addEventListener('click', () => { lang = 'en'; applyLang(); });
+document.getElementById('lang-zh').addEventListener('click', () => { lang = 'zh'; localStorage.setItem('ur5_lang', 'zh'); applyLang(); if (data) selectPair(); });
+document.getElementById('lang-en').addEventListener('click', () => { lang = 'en'; localStorage.setItem('ur5_lang', 'en'); applyLang(); if (data) selectPair(); });
 
 vids[0].addEventListener('timeupdate', () => {
   if (!playing || curMode === 'orbit') return;
