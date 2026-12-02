@@ -601,7 +601,11 @@ function loadSceneUI(sceneId) {
 
   const useVid = activeIsVideo();
   document.querySelectorAll('[data-render]').forEach(b => b.classList.toggle('active', (useVid ? b.dataset.render === renderMode : b.dataset.render === 'orbit')));
-  document.getElementById('zoom-btn').hidden = useVid;
+  if (useVid && zoomTarget) {
+    zoomTarget = false;
+    document.getElementById('zoom-btn').classList.remove('zoom-on');
+    document.getElementById('zoom-btn').textContent = I18N[lang].zoomIn;
+  }
   document.getElementById('reset-cam-btn').hidden = useVid;
   [0, 1].forEach(i => {
     const mKey = i === 0 ? leftM : rightM;
@@ -813,6 +817,21 @@ vids[0].addEventListener('timeupdate', () => {
 });
 vids[0].addEventListener('ended', () => pause());
 document.getElementById('zoom-btn').addEventListener('click', () => {
+  if (activeIsVideo()) {
+    const savedSec = curSec;
+    renderMode = 'orbit';
+    zoomTarget = true;
+    cam.dist = 0.56;
+    document.getElementById('zoom-btn').classList.add('zoom-on');
+    document.getElementById('zoom-btn').textContent = I18N[lang].zoomOut;
+    if (curScene) {
+      loadSceneUI(curScene.id);
+      curSec = savedSec;
+      renderBoth();
+      updateTimeHud();
+    }
+    return;
+  }
   zoomTarget = !zoomTarget;
   cam.dist = zoomTarget ? 0.56 : 1.72;
   document.getElementById('zoom-btn').classList.toggle('zoom-on', zoomTarget);
