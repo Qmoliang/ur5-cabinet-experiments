@@ -1,0 +1,14 @@
+{
+  "mbm_box_deep__ellipsoid": true,
+  "mbm_box_deep__native_geo": true,
+  "mbm_shelf_thin_post__ellipsoid": true,
+  "mbm_shelf_thin_post__native_geo": true,
+  "mbm_shelf_thin_low__ellipsoid": true,
+  "mbm_shelf_thin_low__native_geo": true,
+  "drawer__ellipsoid": true,
+  "drawer__native_geo": true,
+  "wall2_topm10__ellipsoid": true,
+  "wall2_topm10__native_geo": true,
+  "exit_online__optimistic_geo": true,
+  "exit_online__multiview_crawl": true
+}

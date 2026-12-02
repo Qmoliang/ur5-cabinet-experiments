@@ -1,6 +1,6 @@
 # Chapter 3 (Continuation): Pure Native Enhancements to Ellipsoidal LiuQP — Rigorous Mathematical Derivations, Proofs & Complete Experimental Report
 
-> **Reading Guide**: This document seamlessly continues `docs/library/files/ch02/02_椭球型LiuQP数学推导.md`, preserving its exact notation ($\tilde{s}_{ij}, a_{ij}, c_{ij}, h_{ij}, J_{p,i}(q), d_{\mathrm{safe}}$, Eqs. (17), (23E), (26E), (27E), (E-I4), (E-J2)). Starting from the open native limitations identified in Sections 2.11 and 2.13 of Chapter 2, we derive every component of **`Native-Geo`** step-by-step with proofs, attribute each module transparently, and summarize all 6 experimental suites.
+> **Reading Guide**: This document seamlessly continues [Chapter 2 · Ellipsoidal LiuQP Mathematical Derivation](../library/pages/ch02.html) ([Download Ch. 2 MD](../library/files/ch02/02_%E6%A4%AD%E7%90%83%E5%9E%8BLiuQP%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC.md)), preserving its exact notation ($\tilde{s}_{ij}, a_{ij}, c_{ij}, h_{ij}, J_{p,i}(q), d_{\mathrm{safe}}$, Eqs. (17), (23E), (26E), (27E), (E-I4), (E-J2)). Starting from the open native limitations identified in Sections 2.11 and 2.13 of Chapter 2, we derive every component of **`Native-Geo`** step-by-step with proofs, attribute each module transparently, and summarize all 6 experimental suites.
 
 ---
 
