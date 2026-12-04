@@ -8,9 +8,9 @@
 
 Velocity-level reactive quadratic programming (QP) controllers such as LiuQP and NEO are attractive for constrained manipulation due to their lightweight convex formulation and high-frequency closed-loop response. Under strict physical and kinematic audits, however, original sphere-covered LiuQP suffers from two native failure modes in narrow cluttered scenes (20 cm cages, thin bookshelves, narrow drawers): (1) **overly conservative spherical covers** inflate thin geometry and block narrow passages, while one-step Euler linearization lacks stopping guarantees under joint acceleration limits and first-order OSQP exhibits 50–60 ms `p99` tail latencies; (2) **Euclidean straight-line end-effector attraction** inevitably deadlocks at first-order KKT stationary points in front of non-convex obstacles, where naive random dither fails to escape and induces collisions. Prior workarounds frequently wrap slow offline inverse kinematics (IK) search and wall-sliding state machines around the QP, incurring a 20× slowdown and departing from pure reactive control.
 
-We present **`Native-Geo`**, a strictly native enhancement residing entirely inside the **20 ms single-step 6-DoF convex QP** (zero offline IK/RRT planner, zero discrete mode switching). On the **constraint and solver side**, we pair a cache-resident native C++ ball tree (`NativeBallTree`, 0.014–0.024 ms) with tight ellipsoidal covers and the exact ellipsoidal extension of LiuQP's separating-hyperplane pruning (cutting 27%–36% of active rows), derive a discrete zero-order-hold (ZOH) **acceleration-aware braking barrier** and **one-sided near-obstacle damping**, and adopt Goldfarb-Idnani exact active-set solving (`quadprog`). On the **flow side**, we construct a **clearance-weighted 3D voxel geodesic field (`ClearanceVoxelFlow`)** with base-pedestal exclusion and exponential clearance slowness, replacing Euclidean attraction via $O(1)$ tangent lookup. For **causal unknown environments**, we further introduce tri-state ray carving (`UNKNOWN/FREE/OCCUPIED`), distal-only frontier caution-crawl, and strictly-nullspace ($N_{\mathrm{ee}}$) wrist-camera active-look.
+We present **`Native-Geo`**, a strictly native enhancement residing entirely inside the **20 ms single-step 6-DoF convex QP** (no C-space planner, no RRT/IK, no discrete state machine). On the **constraint and solver side**, we pair a cache-resident native C++ ball tree (`NativeBallTree`, 0.014–0.024 ms) with tight ellipsoidal covers and the exact ellipsoidal extension of LiuQP's separating-hyperplane pruning (cutting 27%–36% of active rows), derive a discrete zero-order-hold (ZOH) **acceleration-aware braking barrier** guaranteeing 1D recursive feasibility and **one-sided near-obstacle damping**, and adopt Goldfarb-Idnani exact active-set solving (`quadprog`). On the **flow side**, we construct a **clearance-weighted 3D voxel geodesic field (`ClearanceVoxelFlow`)** with base-pedestal exclusion and exponential clearance slowness, replacing Euclidean attraction via $O(1)$ tangent lookup. For **causal unknown environments**, we further introduce tri-state ray carving (`UNKNOWN/FREE/OCCUPIED`), distal-only frontier caution-crawl, and damped-nullspace ($N_{\mathrm{ee}}$) wrist-camera active-look.
 
-Evaluated on a UR5e in MuJoCo under strict audits (`< 1 mm` hold for 1.0 s, zero contact penetration, exact env clearance `>= 6 mm`, self clearance `>= 5 mm`, `<= 10 rad/s²`): on a **frozen 109-run unseen held-out benchmark**, `Native-Geo` achieves **74.3%** strict success (**90.0%** across 6 MotionBenchMaker narrow scenes), decisively outperforming `LiuQP-Sphere` (13.8%), `NEO` (8.3%), `LiuQP-Ellipsoid` (33.9%, paired McNemar **+44 gained / 0 lost, $p=1.14\times10^{-13}$**), random dither (33.9%, 1 collision), and analytic `Mod-DS` (34.9%, 1 collision), with **0 collisions** and **`p50/p99 = 2.05 / 4.05 ms`**. Across 320 paired runs on 16 existing scenes, it yields **+27/-0 ($p=1.49\times10^{-8}$)** (**98.0%** on the 10 workspace-solvable scenes), maintains **0 collisions** under ±2 mm obstacle noise and 20 ms actuation lag, and reduces severe-occlusion unknown-environment collisions from **30 to 0** (`p99 = 6.07 ms`).
+Evaluated on a UR5e in MuJoCo under strict audits (`< 1 mm` hold for 1.0 s, zero contact penetration, exact env clearance `>= 6 mm`, self clearance `>= 5 mm`, `<= 10 rad/s²`): on a **frozen 109-run unseen held-out benchmark**, `Native-Geo` achieves **74.3%** strict success (**90.0%** across 6 MotionBenchMaker narrow scenes), decisively outperforming `LiuQP-Sphere` (13.8%), `NEO` (8.3%), `LiuQP-Ellipsoid` (33.9%, paired McNemar **+44 gained / 0 lost, $p=1.14\times10^{-13}$**), random dither (33.9%, 1 collision), and analytic `Mod-DS` (34.9%, 1 collision), with **0 collisions** and **`p50/p99 = 2.05 / 4.05 ms`**. Across 320 paired runs on 16 existing scenes, it yields **+27/-0** (concentrated on `drawer` and `wall2_topm10`; **98.0%** on the 10 workspace-solvable scenes), maintains **0 collisions** in simulation-only ±2 mm noise / 20 ms delay stress tests (worst clearance `4.47 mm`, below the `6 mm` nominal margin), and reduces severe-occlusion unknown-environment collisions from **30 to 0** when augmented with **+2 overhead side cameras** (`p99 = 6.07 ms`).
 
 ---
 
@@ -89,20 +89,20 @@ $$
 
 ### B. Discrete ZOH Braking Barrier, One-Sided Damping & `quadprog`
 
-**1) Discrete ZOH Braking Barrier**: Defining conservative effective normal deceleration $a_{\mathrm{eff},ij}=\max(0.25, \eta a_{\max}\max(\|a_{ij}\|_2, 0.15))$ ($\eta=0.35$), enforcing total discrete ZOH stopping distance $v\Delta t + \frac{v^2}{2a_{\mathrm{eff},ij}} \le h_{ij}$ yields the exact closed-form upper bound (Eq. 23N):
+**1) Discrete ZOH Braking Barrier**: Defining conservative effective normal deceleration $a_{\mathrm{eff},ij}=\eta a_{\max}\max(\|a_{ij}\|_2, 0.15)$ ($\eta=0.35$; a `0.25 m/s²` code guard is inactive for $a_{\max}=10$ since $0.35\times 10\times 0.15=0.525>0.25$), enforcing total discrete ZOH stopping distance $v\Delta t + \frac{v^2}{2a_{\mathrm{eff},ij}} \le h_{ij}$ yields the exact closed-form upper bound (Eq. 23N; note $v_{\mathrm{brake}}<h_{ij}/\Delta t$ automatically holds for all $h_{ij}>0$):
 
 $$
 a_{ij}\dot{q} \le b_{ij}^{\mathrm{brake}} \triangleq
 \begin{cases}
-\min\!\left(\dfrac{h_{ij}}{\Delta t},\; -a_{\mathrm{eff},ij}\Delta t + \sqrt{(a_{\mathrm{eff},ij}\Delta t)^2 + 2 a_{\mathrm{eff},ij} h_{ij}}\right), & h_{ij} > 0, \\[8pt]
+-a_{\mathrm{eff},ij}\Delta t + \sqrt{(a_{\mathrm{eff},ij}\Delta t)^2 + 2 a_{\mathrm{eff},ij} h_{ij}}, & h_{ij} > 0, \\[8pt]
 \dfrac{h_{ij}}{\Delta t}, & h_{ij} \le 0,
 \end{cases}
 \tag{3}
 $$
 
-applied uniformly to all obstacle and self-collision rows.
+applied uniformly to all obstacle and self-collision rows. In the 1D discrete normal model, Eq. (3) guarantees **recursive feasibility**: whenever $v_k \le v_{\mathrm{brake}}(h_k)$, the next step admits a safe deceleration action $v_{k+1}=\max(0, v_k - a_{\mathrm{eff}}\Delta t) < v_{\mathrm{brake}}(h_{k+1})$.
 
-**2) One-Sided Near Damping**: Narrowing the NEAR penalty set to $\mathcal{N}_+(q)=\{(i,j)\in\mathcal{N}\mid a_{ij}\dot{q}_{k-1}>-10^{-4} \text{ or } a_{ij}(-g_0)>0\}$ damps approach without penalizing tangential sliding or retreat.
+**2) One-Sided Near Damping**: Narrowing the NEAR penalty set to $\mathcal{N}_+(q)=\{(i,j)\in\mathcal{N}\mid a_{ij}\dot{q}_{k-1}>-10^{-4} \text{ or } a_{ij}(-g_0)>0\}$ damps approach without penalizing active retreat (pure tangential sliding already has $a_{ij}\dot{q}=0$).
 
 **3) Exact Active-Set Solving (`quadprog`)**: Solving the resulting 6-variable strictly convex QP via Goldfarb-Idnani (`quadprog`, OSQP fallback) takes **0.06 ms**, eliminating OSQP's 53–60 ms `p99` stalls.
 
@@ -130,7 +130,7 @@ $$
 
 ### D. Native Tri-State Blind-Spot Defense for Unknown Environments
 
-Under 10 Hz causal depth raycasting, we maintain tri-state voxels (`UNKNOWN/FREE/OCCUPIED`), carve rays to `FREE` up to $1.5h$ before hit, penalize `UNKNOWN` slowness by $3.5\times$, apply cautious crawl caps (`0.035 m/s`) on **distal links only** near the `FREE/UNKNOWN` frontier (indexed by `NativeBallTree`), and add a strictly-nullspace wrist-camera active-look term $f_{\mathrm{look}}(\dot{q})=w_{\mathrm{look}}\|(J_{\mathrm{rot}} N_{\mathrm{ee}})\dot{q}-\omega_{\mathrm{look}}\|_2^2$ ($N_{\mathrm{ee}}=I_6-J_{\mathrm{ee}}^+J_{\mathrm{ee}}$) with a no-180°-flip guard.
+Under 10 Hz causal depth raycasting, we maintain tri-state voxels (`UNKNOWN/FREE/OCCUPIED`), carve rays to `FREE` up to $1.5h$ before hit, penalize `UNKNOWN` slowness by $3.5\times$, apply cautious crawl caps (`0.035 m/s`) on **distal links only** near the `FREE/UNKNOWN` frontier (indexed by `NativeBallTree`), and add a damped-nullspace wrist-camera active-look term $f_{\mathrm{look}}(\dot{q})=w_{\mathrm{look}}\|(J_{\mathrm{rot}} N_{\mathrm{ee}})\dot{q}-\omega_{\mathrm{look}}\|_2^2$ ($N_{\mathrm{ee}}=I_6-J_{\mathrm{ee}}^+J_{\mathrm{ee}}$, where damping $\epsilon_J>0$ bounds first-order end-effector residual coupling by $\|J_{\mathrm{ee}} N_{\mathrm{ee}}\|_2 \le \sqrt{\epsilon_J}/2$) with a no-180°-flip guard.
 
 ---
 
@@ -165,7 +165,7 @@ Under 10 Hz causal depth raycasting, we maintain tri-state voxels (`UNKNOWN/FREE
 | `Native-Unified` (Abl.) | 198/320 (61.9%) | 178/200 (89.0%) | 0 / 0 | 1.84 / 5.56 ms | +38/-9 (`drawer` 20→2, `bins_t0` 0→20) |
 
 ![Fig. 3: Full 320-Run 16-Scene Paired Benchmark](figures/fig3_full320_ablation.png)
-*Fig. 4: Full 320-run paired evaluation showing 98.0% strict success on Tier-1 workspace-solvable scenes and the negative ablation of discrete retreat (`Native-Unified`) on `drawer`.*
+*Fig. 4: Full 320-run paired evaluation. `Native-Geo` gains +27/-0 over `LiuQP-Ellipsoid` across two scenes (`drawer` 9→20, `wall2_topm10` 0→16; seed correlation makes naive 320-run $p$-values optimistic). Head-to-head vs `Native-Unified` is +19/-21 ($p=0.87$, overall tie), though `Native-Unified` collapses on `drawer` (20→2) and trails on unseen held-out runs (69.7% vs 74.3%).*
 
 ### C. Compute Ablation & Broad-Phase Truth (Ball Tree vs. MVT)
 
@@ -174,11 +174,11 @@ Across 1,632 proxies (106,080 pairs), the 4-stage pipeline reduces median per-st
 ![Fig. 5: 4-Stage Compute Ablation and Real Broad-Phase Comparison](figures/fig5_compute_and_broadphase.png)
 *Fig. 5: (a) 4-stage log-scale compute ablation; (b) Native C++ ball tree beats degenerated 5-level MVT across all uniform and multi-scale scenes.*
 
-### D. Sim-to-Real Stress Test & Causal Unknown-Environment Blind-Spot Resolution
+### D. Simulation Noise/Delay Stress Test & Causal Unknown-Environment Blind-Spot Resolution
 
-Under 20 ms actuation delay, ±2 mm obstacle noise, and 5% velocity noise (39 held-out runs), `Native-Geo` sustains **71.8% safe success and 0 collisions** (worst clearance `4.47 mm`). Under 10 Hz causal unknown mapping:
+In a simulation-only perturbation test under 20 ms actuation delay, ±2 mm obstacle noise, and 5% velocity noise (39 held-out runs), `Native-Geo` sustains **71.8% safe success and 0 collisions**, though the worst true clearance drops to **`4.47 mm` (violating the `6.0 mm` nominal safety margin by 1.53 mm)**. Under 10 Hz causal unknown mapping:
 - On the 109-run held-out suite (82% visibility), unknown `Native-Geo` achieves **81/109 (74.3%, MBM 90.0%) and 0 collisions** (`p99 = 3.90 ms`), vs. `Sphere` (14.7%, 2 coll) and `Ellipsoid` (33.0%, 2 coll).
-- On the 80-run severe-occlusion suite (34% visibility), optimistic `Native-Geo` incurs **30 blind-spot collisions**; software-only tri-state carving + distal frontier crawl + nullspace active-look eliminates collisions on `cabinet_exit`, `drawer`, and `4shelves` (30→19 coll, 43.8%→48.8%); adding 2 overhead side cameras yields **0/80 collisions, 53.8% strict success, and `p99 = 6.07 ms`**.
+- On the 80-run severe-occlusion suite (34% visibility), optimistic `Native-Geo` incurs **30 blind-spot collisions**; software-only tri-state carving + distal frontier crawl + damped-nullspace active-look clears `cabinet_exit`, `drawer`, and `4shelves` but **introduces 5 new collisions in `cage_gap240mm`** (30→19 coll, with `p99 = 68.98 ms` exceeding the 20 ms budget); adding **+2 overhead side cameras** yields **0/80 collisions, 53.8% strict success, and `p99 = 6.07 ms`**.
 
 ![Fig. 6: Blind-Spot Resolution and Sim-to-Real Stress Test](figures/fig6_blindspot_and_stress.png)
 *Fig. 6: (a) Severe-occlusion blind-spot ablation (30 → 19 → 0 collisions); (b) Sim-to-Real stress test maintaining 0 collisions under noise and actuation delay.*

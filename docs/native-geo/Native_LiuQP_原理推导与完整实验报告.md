@@ -13,7 +13,7 @@
 | 紧致椭球覆盖 + 椭球分离超平面裁剪 | **原仓库 `known_v6` 已有**（本次补齐受控消融与凸几何证明，**不挂 IRIS-ZO 虚名**） | 失败点 1（几何）：消除球体包络外鼓堵死窄通道 | 未见基准 `13.8% → 33.9%`（+23/-1, $p=2.98\times10^{-6}$）；窄笼/箱口活跃 QP 行再降 **27%–36%** |
 | 宽相空间索引对比（`NativeBallTree` vs 5 层 MVT vs 单层哈希） | **原仓库已有内核**（本次首次发现 MVT 5 层退化并补齐真对手球树对比） | 戳破“退化 MVT 赢球树”幻觉，明确宽相亚毫秒上限 | 实测 5 层 MVT 100% 退化至第 5 层；原生 C++ 球树查询仅 **0.014–0.024 ms**（快于 MVT 2–3×） |
 | **原生 ZOH 制动速度屏障（`BrakingRowRule`）** | **本次新增** | 失败点 1（动力学安全）：替代笨重的外置 A 执行器 | 已知 320 runs + 未见 109 runs + 噪声延迟压测全部 **0 碰撞、0 余量违规** |
-| **单侧近障阻尼（One-Sided Near Damping）** | **本次新增** | 消除式（26E）对称惩罚对撤离/贴墙滑行的错误拖累 | 与制动屏障协同保持窄缝顺滑通行 |
+| **单侧近障阻尼（One-Sided Near Damping）** | **本次新增** | 消除式（26E）对称惩罚对主动撤离运动的错误拖累（注：纯切向运动本就不受法向项惩罚） | 与制动屏障协同消除撤离阻滞 |
 | **`quadprog` 精确积极集求解（OSQP 兜底）** | **本次新增** | 消除 OSQP 在紧约束下的 `53–60 ms` 尾延迟卡顿 | 6 维 QP 求解 **0.06 ms**；全基准 `p99` 从 **53–60 ms → 2.1–5.6 ms**（真正 `< 20 ms` 硬实时） |
 | **间隙加权 3D 体素测地流（`ClearanceVoxelFlow`）** | **本次新增** | **失败点 2（局部最优）**：零状态机、零离线 IK/RRT，直接替换式（17）直线吸引 | 冻结未见 109 题 `33.9% → 74.3%`（**+44/-0, $p=1.14\times10^{-13}$**）；MBM 6 场景 **`41.1% → 90.0%`**；原有 320 题 `52.8% → 61.2%`（**+27/-0, $p=1.49\times10^{-8}$**，可解 10 场景达 **98.0%**） |
 | **三态体素光线雕刻 + 远端前沿爬行 + 零空间腕部主动扫视** | **本次新增** | 解决未知环境视觉盲区碰撞问题 | 80 组重度遮挡未知环境碰撞 **`30 → 19`（纯软件）→ `0`（+高侧双视角）**，成功率 `43.8% → 53.8%`，`p99 = 6.07 ms` |
@@ -90,6 +90,8 @@ D_{\mathrm{stop}}(v) = \underbrace{v\Delta t}_{\text{本周期 ZOH 保持位移}
 \tag{3.4}
 $$
 
+（注：代码实现中式（3.3）带有 `0.25 m/s²` 数值下界保护；在 $a_{\max}=10\text{ rad/s}^2$、$\eta=0.35$ 下，右侧下界为 $0.35\times 10\times 0.15 = 0.525 > 0.25$，该保护项仅在更低 $a_{\max}$ 配置下才会被触发。）
+
 为确保即使下一拍前方立即锁死，机器人仍能**严格在净空 $h_{ij} > 0$ 内完全刹停**，要求：
 
 $$
@@ -107,20 +109,25 @@ v_{\mathrm{brake}}(h_{ij}, a_{\mathrm{eff},ij})
 \tag{3.6}
 $$
 
-将其与式（23E）的一步欧拉上界取小（对 $h_{ij}\le 0$ 保持原生 $h_{ij}/\Delta t$ 以触发撤离），即得**原生加速度感知制动约束（式 23N）**：
+容易验证，对任意 $h_{ij} > 0$ 恒有 $(a_{\mathrm{eff},ij}\Delta t + h_{ij}/\Delta t)^2 > (a_{\mathrm{eff},ij}\Delta t)^2 + 2a_{\mathrm{eff},ij}h_{ij}$，故 $v_{\mathrm{brake}}(h_{ij}, a_{\mathrm{eff},ij}) < h_{ij}/\Delta t$ 自动成立（无需额外取 $\min$）。对 $h_{ij}\le 0$ 保持原生 $h_{ij}/\Delta t$ 以触发撤离，即得**原生加速度感知制动约束（式 23N）**：
 
 $$
 a_{ij}\dot{q} \le b_{ij}^{\mathrm{brake}} \triangleq
 \begin{cases}
-\min\!\left(\dfrac{h_{ij}}{\Delta t},\; -a_{\mathrm{eff},ij}\Delta t + \sqrt{(a_{\mathrm{eff},ij}\Delta t)^2 + 2 a_{\mathrm{eff},ij} h_{ij}}\right), & h_{ij} > 0, \\[8pt]
+-a_{\mathrm{eff},ij}\Delta t + \sqrt{(a_{\mathrm{eff},ij}\Delta t)^2 + 2 a_{\mathrm{eff},ij} h_{ij}}, & h_{ij} > 0, \\[8pt]
 \dfrac{h_{ij}}{\Delta t}, & h_{ij} \le 0.
 \end{cases}
 \tag{23N}
 $$
 
-**性质验证**：
-1. **单调性与渐近行为**：当 $h_{ij} \to 0^+$ 时，一阶泰勒展开得 $v_{\mathrm{brake}} \approx \frac{h_{ij}}{\Delta t} - \frac{h_{ij}^2}{2 a_{\mathrm{eff},ij}\Delta t^3} < \frac{h_{ij}}{\Delta t}$，平滑趋近于 0 且严格比一步欧拉更保守；当 $h_{ij}$ 较大时，$v_{\mathrm{brake}} \sim \sqrt{2 a_{\mathrm{eff},ij} h_{ij}}$，呈现经典的平方根制动曲线（高间隙不降速、近障提前柔和减速）。
-2. **零额外变量与统一覆盖**：式（23N）仍是 $\dot{q}$ 的单条标量线性不等式，**零额外计算开销**，并同步施加于全部环境椭球约束行与连杆自碰撞约束行（`SelfCollisionRows`）。
+**核心理论性质（1D 离散递推可行性 / Recursive Feasibility）**：
+1. **安全下一步恒存在**：在 1D 离散法向模型 $h_{k+1} = h_k - v_k\Delta t$ 中，若当前满足式（23N），即 $v_k \le v_{\mathrm{brake}}(h_k)$，则下一拍净空满足 $h_{k+1} \ge \frac{v_k^2}{2a_{\mathrm{eff}}} \ge 0$。令下一拍取合法减速动作 $v_{k+1} = \max(0,\, v_k - a_{\mathrm{eff}}\Delta t)$，代入停机距离得：
+   $$
+   v_{k+1}\Delta t + \frac{v_{k+1}^2}{2a_{\mathrm{eff}}} \le (v_k - a_{\mathrm{eff}}\Delta t)\Delta t + \frac{(v_k - a_{\mathrm{eff}}\Delta t)^2}{2a_{\mathrm{eff}}} = \frac{v_k^2}{2a_{\mathrm{eff}}} - \frac{1}{2}a_{\mathrm{eff}}\Delta t^2 < h_{k+1},
+   $$
+   即 $v_{k+1} < v_{\mathrm{brake}}(h_{k+1})$ 恒成立。这证明了式（23N）在常有效减速度 1D 模型下保证了**前向不变性与递推可行性**——机械臂不会陷入“当前看似合法、下一拍却无论怎么刹都必撞”的死局。
+2. **单调性与渐近行为**：当 $h_{ij} \to 0^+$ 时，一阶泰勒展开得 $v_{\mathrm{brake}} \approx \frac{h_{ij}}{\Delta t} - \frac{h_{ij}^2}{2 a_{\mathrm{eff},ij}\Delta t^3} < \frac{h_{ij}}{\Delta t}$，平滑趋近于 0；当 $h_{ij}$ 较大时，$v_{\mathrm{brake}} \sim \sqrt{2 a_{\mathrm{eff},ij} h_{ij}}$，呈现平方根制动曲线（高间隙不降速、近障提前柔和减速）。
+3. **零额外变量与统一覆盖**：式（23N）仍是 $\dot{q}$ 的单条标量线性不等式，**零额外计算开销**，并同步施加于全部环境椭球约束行与连杆自碰撞约束行（`SelfCollisionRows`）。
 
 ---
 
@@ -325,8 +332,8 @@ $$
 
 物理意义：既**绝不会把肩部冻死**，又强迫末端以不超过 $3.5\text{ mm} / (100\text{ ms 相机帧})$ 的极低速度探测未知前沿，让腕部相机在真正接触隐藏障碍前有充足帧数看清前方并雕刻更新地图。
 
-### 4.3 严格零空间腕部相机主动扫视（Nullspace Active-Look）
-利用末端位置雅可比 $J_{\mathrm{ee}}\in\mathbb{R}^{3\times 6}$ 的阻尼伪逆构造零空间投影矩阵：
+### 4.3 阻尼零空间腕部相机主动扫视（Damped-Nullspace Active-Look）
+利用末端位置雅可比 $J_{\mathrm{ee}}\in\mathbb{R}^{3\times 6}$ 的阻尼伪逆构造近似零空间投影矩阵：
 
 $$
 J_{\mathrm{ee}}^+ = J_{\mathrm{ee}}^T\big(J_{\mathrm{ee}} J_{\mathrm{ee}}^T + \epsilon_J I_3\big)^{-1}, \qquad
@@ -334,14 +341,14 @@ N_{\mathrm{ee}} = I_6 - J_{\mathrm{ee}}^+ J_{\mathrm{ee}}.
 \tag{4.4}
 $$
 
-设腕部相机光轴（工具朝向）单位向量为 $z_{\mathrm{tool}}$，沿测地走廊前瞻切向为 $d_{\mathrm{corr}}$。当满足防 180° 翻转保护条件 $z_{\mathrm{tool}}^T d_{\mathrm{corr}} > -0.25$ 时，期望角速度为 $\omega_{\mathrm{look}} = \operatorname{clip}_{\omega_{\max}}\!\big(2\arccos(z_{\mathrm{tool}}^T d_{\mathrm{corr}})\frac{z_{\mathrm{tool}}\times d_{\mathrm{corr}}}{\|z_{\mathrm{tool}}\times d_{\mathrm{corr}}\|}\big)$。将其转动雅可比 $J_{\mathrm{rot}}$ **严格投影到 $N_{\mathrm{ee}}$ 零空间**后加入式（3.1）目标函数：
+设腕部相机光轴（工具朝向）单位向量为 $z_{\mathrm{tool}}$，沿测地走廊前瞻切向为 $d_{\mathrm{corr}}$。当满足防 180° 翻转保护条件 $z_{\mathrm{tool}}^T d_{\mathrm{corr}} > -0.25$ 时，期望角速度为 $\omega_{\mathrm{look}} = \operatorname{clip}_{\omega_{\max}}\!\big(2\arccos(z_{\mathrm{tool}}^T d_{\mathrm{corr}})\frac{z_{\mathrm{tool}}\times d_{\mathrm{corr}}}{\|z_{\mathrm{tool}}\times d_{\mathrm{corr}}\|}\big)$。将其转动雅可比 $J_{\mathrm{rot}}$ 经 $N_{\mathrm{ee}}$ 投影后加入式（3.1）目标函数：
 
 $$
 f_{\mathrm{look}}(\dot{q}) = w_{\mathrm{look}}\,\big\|(J_{\mathrm{rot}} N_{\mathrm{ee}})\dot{q} - \omega_{\mathrm{look}}\big\|_2^2.
 \tag{4.5}
 $$
 
-因为 $J_{\mathrm{ee}} N_{\mathrm{ee}} = \mathbf{0}$，该项与末端位置跟踪**一阶严格正交**，在不干扰末端推进的同时，自动扭转腕部相机朝向即将进入的走廊前沿，提前扫开盲区。
+**精度说明**：由于使用了数值防奇异阻尼项 $\epsilon_J > 0$，投影并非数学意义上的严格零干扰，而是满足 $J_{\mathrm{ee}} N_{\mathrm{ee}} = \epsilon_J (J_{\mathrm{ee}} J_{\mathrm{ee}}^T + \epsilon_J I_3)^{-1} J_{\mathrm{ee}}$，其最大残余末端耦合增益上界为 $\|J_{\mathrm{ee}} N_{\mathrm{ee}}\|_2 \le \frac{\sqrt{\epsilon_J}}{2}$（在奇异值 $\sigma=\sqrt{\epsilon_J}$ 处取等）。在远离奇异点且 $\epsilon_J \ll 1$ 时该残余极小，使腕部在不显著干扰末端推进的前提下自动转向走廊前沿、提前扫开盲区。
 
 ---
 
@@ -376,7 +383,9 @@ $$
 | **`Native-Geo (Ours)`** | **196/320 (61.2%)** | **196/200 (98.0%)** | **[55.8, 66.4]%** | **0** | **0** | **1.73 / 5.56 ms** | **+27/-0 ($p=1.49\times10^{-8}$)** |
 | `Native-Unified` (消融) | 198/320 (61.9%) | 178/200 (89.0%) | [56.4, 67.0]% | 0 | 0 | 1.84 / 5.56 ms | +38/-9 (`iris_bins_t0` 0→20, `drawer` 20→2) |
 
-> **关键发现**：`Native-Geo` 在全部 16 场景上相对 `LiuQP-Ellipsoid` **严格单调无倒退（+27 胜 / 0 负）**；反面消融 `Native-Unified` 证明了离散卡死回退状态机在极窄抽屉（`drawer` 20→2/20）和窄笼子（`mbm_cage_200mm` 15→10/15）中容易误触发，验证了无状态机纯连续 `Native-Geo` 的优越性。
+> **关键发现与统计口径说明**：
+> - `Native-Geo` 在全部 16 场景上相对 `LiuQP-Ellipsoid` **严格单调无倒退（+27 胜 / 0 负）**；但需诚实说明，这 27 例净胜全部集中在 2 个场景（`drawer`: 9→20，`wall2_topm10`: 0→16），因同场景 20 个起点存在相关性，直接按 320 个独立样本计算的 McNemar $p$ 值偏乐观（真正跨 6 个独立未见场景的强统计证据见 5.1 节 `+44/-0`）。
+> - `Native-Geo` 与 `Native-Unified`（加回退状态机消融）在 320 组全量配对上直接对比为 **+19 / -21（$p=0.87$，总体持平）**：`Native-Unified` 在 `iris_bins_t0` 靠状态机解开 20/20，却在极窄抽屉 `drawer` 从 `20/20` 崩跌至 `2/20`，且在未见 109 组基准上落败（`69.7%` vs `74.3%`）。因此结论不是“状态机总体显著更差”，而是**无状态机的 `Native-Geo` 兼顾纯原生性与窄通道稳健性，且在未见泛化上更优**。
 
 ### 5.3 计算效率受控消融与宽相真对手（球树 vs MVT）对比
 
@@ -401,13 +410,15 @@ $$
 | `iris_4shelves_t0` (1,632) | `[0,0,0,0,1632]` | 0.202 / 0.166 / **0.161** | 3.257 / **0.024** / 0.071 / 0.052 |
 | `multiscale_1220` (混合多尺度) | `[0,0,0,2,1056,147,15]` | 0.212 / **0.181** / 0.185 | 2.481 / **0.146** / 0.211 / 0.164 |
 
-### 5.4 纯仿真 Sim-to-Real 鲁棒性压测（Held-Out 8 场景 × 5 起点 = 39 runs）
+### 5.4 纯仿真延迟与感知噪声鲁棒性压测（Held-Out 8 场景 × 5 起点 = 39 runs）
 
-| 扰动条件 | 安全成功率 | 碰撞数 | 最差环境间隙 |
+| 扰动条件 | 安全成功率 | 碰撞数 | 最差环境间隙（标称安全余量 6.0 mm） |
 | :--- | :---: | :---: | :---: |
-| 标称 (`nominal`) | 28/39 (71.8%) | **0** | 6.65 mm |
-| 执行器延迟 1 步 (`delay_20ms`) | 28/39 (71.8%) | **0** | 5.85 mm |
-| 障碍物噪声 ±2 mm + 20 ms 延迟 + 5% 速度噪声 | 28/39 (71.8%) | **0** | 4.47 mm |
+| 标称 (`nominal`) | 28/39 (71.8%) | **0** | 6.65 mm（满足余量） |
+| 执行器延迟 1 步 (`delay_20ms`) | 28/39 (71.8%) | **0** | 5.85 mm（低于 6 mm 余量 0.15 mm） |
+| 障碍物噪声 ±2 mm + 20 ms 延迟 + 5% 速度噪声 | 28/39 (71.8%) | **0** | **4.47 mm（0 碰撞，但侵入 6 mm 余量 1.53 mm）** |
+
+> **诚实口径说明**：本组测试全部在 MuJoCo 仿真内注入人工扰动完成，**并非真机 Sim-to-Real 实验**；在叠加 ±2 mm 感知噪声与 20 ms 延迟后，系统保持了 0 碰撞，但最差真实间隙 `4.47 mm` 已低于 `6.0 mm` 标称安全余量（噪声与延迟共同消耗了约 1.53 mm 安全裕度）。
 
 ### 5.5 因果在线未知环境与严重盲区修复实验（10 Hz MuJoCo 光线投射）
 
@@ -424,8 +435,10 @@ $$
 | 未知原版 `LiuQP-Ellipsoid`（3 相机） | 35/80 (43.8%) | 10 | 34.5% | 2.48 / 24.27 ms |
 | 无防护乐观 `Native-Geo`（3 相机，未知=自由） | 35/80 (43.8%) | **30** | 35.7% | 2.08 / 24.56 ms |
 | 反面消融：硬冻结前沿（同 3 相机，全身 `upper=0`） | 0/80 (0.0%) | **0** | 20.1% | 11.50 / 17.72 ms |
-| **纯软件修复**（同 3 相机 + 三态雕刻 + 远端爬行 + 零空间主动扫视） | **39/80 (48.8%)** | **19**（仅高墙背面占 14） | 40.8% | 3.21 / 68.98 ms |
+| **纯软件修复**（同 3 相机 + 三态雕刻 + 远端爬行 + 阻尼零空间主动扫视） | **39/80 (48.8%)** | **19**（高墙背面 14 + **`cage_gap240mm` 新增 5**） | 40.8% | 3.21 / **68.98 ms（超时）** |
 | **软件 + 高侧双视角相机**（`multiview_soft_crawl`） | **43/80 (53.8%)** | **0** | **77.3%** | **3.04 / 6.07 ms** |
+
+> **诚实边界说明**：纯软件三层修复虽将 `formal_drawer`、`cabinet_exit`、`iris_4shelves` 碰撞全部清零，但在 `cage_gap240mm` 上**新引入了 5 次碰撞**（`optimistic_geo` 原为 0 碰撞），且 `over_high_wall` 仍有 14 次碰撞、尾延迟 `p99 = 68.98 ms` 超过 20 ms 控制周期；只有补足 **+2 台高侧俯视相机**消除物理盲区后，才真正实现全 80 组 **0 碰撞**且 **`p99 = 6.07 ms`** 硬实时。
 
 ---
 
